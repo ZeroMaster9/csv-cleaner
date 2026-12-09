@@ -30,6 +30,10 @@ export default function Dropzone({ onFiles, onPasteText, onLoadSample, dragging 
             Load the sample file
           </button>
         </div>
+        <p className="muted small dropzone-hint">
+          First time here? The sample file is a real messy export: duplicates, mixed dates, currency symbols and
+          empty cells.
+        </p>
         <input
           ref={inputRef}
           type="file"

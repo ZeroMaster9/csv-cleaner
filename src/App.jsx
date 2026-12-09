@@ -11,6 +11,7 @@ import SortPanel from './components/SortPanel.jsx';
 import FilterPanel from './components/FilterPanel.jsx';
 import CombinePanel from './components/CombinePanel.jsx';
 import ReportProblem from './components/ReportProblem.jsx';
+import Explainer from './components/Explainer.jsx';
 import { detectDelimiter, detectHeaderRow, parseCsv, toCsv } from './lib/csv.js';
 import { DEFAULT_OPTIONS, cleanTable } from './lib/clean.js';
 import { profileTable } from './lib/profile.js';
@@ -516,9 +517,10 @@ export default function App() {
         <section className="hero">
           <h1>Clean a messy CSV and see what was wrong with it</h1>
           <p className="lede">
-            Drop an order export in and get three things back: a cleaned file, a report of every change, and a
-            profile of the data. Duplicate rows, mixed dates, currency symbols, stray spaces and empty cells are
-            handled. Anything that cannot be settled is flagged, never guessed.
+            A CSV is the table you get when you export from Excel, Google Sheets, a shop or a form, and a messy
+            one breaks sorting, formulas and imports. Drop yours in and this page fixes those problems, then
+            shows every change it made. You get the clean file back, plus a report you can hand to whoever asked
+            for the data.
           </p>
           <p className="privacy">
             <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
@@ -717,40 +719,7 @@ export default function App() {
           </>
         )}
 
-        <section className="how">
-          <h2>What it does</h2>
-          <div className="how-grid">
-            <div className="how-card">
-              <h3>Reads the file properly</h3>
-              <p>
-                Works out the delimiter and whether the first row is a header. Quoted fields, commas inside a
-                field, line breaks inside a field and a byte order mark are all handled.
-              </p>
-            </div>
-            <div className="how-card">
-              <h3>Cleans what is certain</h3>
-              <p>
-                Trims spaces, drops duplicate rows, writes dates as YYYY-MM-DD, turns &ldquo;EGP 1,299.00&rdquo;
-                into 1299, writes values that differ only by case one way, and blanks placeholders such as N/A, null or a
-                lone dash.
-              </p>
-            </div>
-            <div className="how-card">
-              <h3>Flags what is not</h3>
-              <p>
-                A date that could be 5 April or 4 May, a short form that could mean two things, text sitting in a column of numbers:
-                left exactly as they are and listed, with the reason, so you decide.
-              </p>
-            </div>
-            <div className="how-card">
-              <h3>Profiles the result</h3>
-              <p>
-                Types, missing values, distributions, common values and outliers, plus a ranked list of the
-                problems that would hurt an analysis most.
-              </p>
-            </div>
-          </div>
-        </section>
+        <Explainer />
 
         <ReportProblem />
       </main>

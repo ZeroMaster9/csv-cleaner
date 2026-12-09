@@ -60,7 +60,7 @@ code {
   background: #f2f4f7;
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 1px 6px;
+  padding: 1px 4px;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -104,6 +104,7 @@ code {
   font-weight: 650;
   letter-spacing: -0.02em;
   font-size: 16px;
+  white-space: nowrap;
 }
 
 .header-nav {
@@ -258,6 +259,10 @@ code {
   gap: 10px;
   justify-content: center;
   margin-top: 8px;
+}
+
+.dropzone-hint {
+  margin-top: 4px;
 }
 
 .paste {
@@ -1136,37 +1141,149 @@ code {
 
 /* how it works */
 
-.how {
-  padding: 34px 0 10px;
+/* the explanation under the dropzone */
+
+.explainer {
+  padding: 34px 0 6px;
 }
 
-.how h2 {
-  font-size: 18px;
-  margin-bottom: 14px;
+.explainer h2 {
+  font-size: clamp(20px, 2.4vw, 25px);
+  letter-spacing: -0.02em;
 }
 
-.how-grid {
+.explainer-lead {
+  margin-top: 10px;
+  max-width: 70ch;
+  font-size: 15px;
+  color: #344054;
+}
+
+.how-steps {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-.how-card {
+.how-step {
+  display: flex;
+  gap: 12px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 16px;
 }
 
-.how-card h3 {
-  font-size: 14px;
+.how-step-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.how-step h3 {
+  font-size: 14.5px;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+
+.how-step p {
+  font-size: 13.5px;
+  color: #475467;
+}
+
+.explainer-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Four cards read better as two even rows than as three and a stray one. */
+.explainer-grid.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A last card left on a row of its own takes the whole row rather than a third
+   of it. */
+@media (min-width: 981px) {
+  .explainer-grid:not(.pair) > :last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 980px) {
+  .explainer-grid,
+  .explainer-grid.pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .explainer-grid,
+  .explainer-grid.pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.explainer-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.explainer-card h3 {
+  font-size: 14.5px;
   font-weight: 650;
   margin-bottom: 6px;
 }
 
-.how-card p {
+.explainer-card p {
   font-size: 13.5px;
   color: #475467;
+}
+
+.explainer-foot {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.will-not {
+  list-style: none;
+  padding: 0;
+}
+
+.will-not li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: #475467;
+}
+
+.will-not strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+@media (max-width: 720px) {
+  .how-steps {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* footer */
@@ -1217,6 +1334,15 @@ code {
 .report-box .btn {
   flex: none;
   text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .header-nav .badge {
+    display: none;
+  }
+  .shell {
+    padding: 0 18px;
+  }
 }
 
 @media (max-width: 640px) {
