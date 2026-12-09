@@ -3,6 +3,7 @@
 
 import { DEFAULT_OPTIONS, cleanTable } from '../src/lib/clean.js';
 import { mergeColumns, sortRows, splitColumn } from '../src/lib/structure.js';
+import { joinTables, stackTables } from '../src/lib/merge.js';
 
 let failures = 0;
 
@@ -139,6 +140,51 @@ const byLettersDesc = sortRows(sortHeader, sortRowsIn, { column: 'Name', kind: '
 eq('sort letters: descending', byLettersDesc.rows.map((row) => row[0]), ['Sara', 'nour', 'Mona', 'Hany', 'Ali', '']);
 eq('sort letters: blanks last either way', byLettersDesc.rows[5][0], '');
 eq('sort: a column that is not there does nothing', sortRows(sortHeader, sortRowsIn, { column: 'Gone', kind: 'text' }), null);
+
+// Combining a second file: stacking lines the columns up by name, joining adds
+// the other file's columns onto the rows that share a key.
+const stackHeader = ['Order ID', 'Total'];
+const stackRows = [
+  ['ORD-1', '10'],
+  ['ORD-2', '20']
+];
+const secondFile = { name: 'more.csv', header: ['Order ID', 'Coupon'], rows: [['ORD-3', 'SAVE'], ['ORD-4', '']] };
+
+const stacked = stackTables(stackHeader, stackRows, secondFile);
+eq('stack: header keeps the first file and adds the new column', stacked.header, ['Order ID', 'Total', 'Coupon']);
+eq('stack: rows in file order with the columns lined up', stacked.rows, [
+  ['ORD-1', '10', ''],
+  ['ORD-2', '20', ''],
+  ['ORD-3', '', 'SAVE'],
+  ['ORD-4', '', '']
+]);
+eq('stack: rows added', stacked.addedRows, 2);
+eq('stack: columns added', stacked.addedColumns, 1);
+eq(
+  'stack: a column only the other file has leaves the first file rows blank',
+  stackTables(stackHeader, stackRows, { header: ['Coupon'], rows: [['SAVE']] }).rows[2],
+  ['', '', 'SAVE']
+);
+
+const joined = joinTables(
+  stackHeader,
+  stackRows,
+  { header: ['Order ID', 'Coupon'], rows: [['ORD-1', 'SAVE10'], ['ORD-1', 'SAVE99'], ['ORD-9', 'X']] },
+  { key: 'Order ID' }
+);
+eq('join: header adds the other columns', joined.header, ['Order ID', 'Total', 'Coupon']);
+eq('join: a matched row gets the value', joined.rows[0][2], 'SAVE10');
+eq('join: the first row wins for a repeated key', joined.rows[0][2], 'SAVE10');
+eq('join: a row with no match stays blank', joined.rows[1][2], '');
+eq('join: rows matched counted', joined.matched, 1);
+eq('join: rows with no match counted', joined.missing, 1);
+eq('join: rows in the other file not used counted', joined.unused, 2);
+eq(
+  'join: nothing new to add does nothing',
+  joinTables(stackHeader, stackRows, { header: ['Order ID'], rows: [['ORD-1']] }, { key: 'Order ID' }),
+  null
+);
+eq('join: a key missing from one file does nothing', joinTables(stackHeader, stackRows, secondFile, { key: 'Coupon' }), null);
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`);

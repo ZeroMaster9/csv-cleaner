@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 const url = process.env.URL || 'http://localhost:4173';
 const out = process.env.OUT || '/downloads';
@@ -121,6 +121,45 @@ if (sortedFirstId !== firstOrderId) throw new Error(`the cleaned download kept t
 await p.getByRole('button', { name: /reset order/i }).click();
 await p.waitForTimeout(400);
 if ((await firstRow()) !== beforeSort) throw new Error('reset order did not put the rows back');
+
+// Combining a second file: its own box, its own Apply. Picking a file stages
+// it, Apply stacks its rows, and Reset merge takes them back out.
+const rowsCount = async () => {
+  const text = await p.locator('.preview-head p.muted').innerText();
+  const match = text.match(/of (\d+) rows/);
+  return match ? Number(match[1]) : -1;
+};
+const beforeCombine = await rowsCount();
+const secondFile = `${out}/second.csv`;
+writeFileSync(secondFile, 'Order ID,Coupon\nORD-1000,10\nORD-1001,20\nORD-1002,\n');
+if (!(await p.getByRole('heading', { name: 'Combine another file' }).count())) throw new Error('the combine box is missing');
+await p.locator('input[aria-label="Second CSV file"]').setInputFiles(secondFile);
+await p.waitForTimeout(600);
+if ((await rowsCount()) !== beforeCombine) throw new Error('picking a second file changed the rows before Apply');
+await p.getByRole('button', { name: 'Apply merge' }).click();
+await p.waitForTimeout(700);
+const stackedRows = await rowsCount();
+if (stackedRows !== beforeCombine + 3) throw new Error(`stacking the second file gave ${stackedRows} rows instead of ${beforeCombine + 3}`);
+if (!(await p.getByRole('columnheader', { name: 'Coupon' }).count())) throw new Error('the stacked file has no Coupon column');
+if (!(await p.getByRole('button', { name: /download combined csv/i }).count())) throw new Error('no download offered for the combined file');
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.screenshot({ path: `${out}/7-combined.png`, fullPage: true });
+await p.getByRole('button', { name: /reset merge/i }).click();
+await p.waitForTimeout(500);
+if ((await rowsCount()) !== beforeCombine) throw new Error('reset merge left the other rows behind');
+if (await p.getByRole('columnheader', { name: 'Coupon' }).count()) throw new Error('reset merge left the Coupon column behind');
+
+// Joining on a shared column adds its columns without adding rows.
+await p.locator('input[aria-label="Second CSV file"]').setInputFiles(secondFile);
+await p.waitForTimeout(500);
+await p.getByRole('combobox', { name: 'How to combine the two files' }).selectOption('join');
+await p.getByRole('combobox', { name: 'Column to match rows on' }).selectOption('Order ID');
+await p.getByRole('button', { name: 'Apply merge' }).click();
+await p.waitForTimeout(700);
+if ((await rowsCount()) !== beforeCombine) throw new Error('joining added or dropped rows');
+if (!(await p.getByRole('columnheader', { name: 'Coupon' }).count())) throw new Error('joining added no columns');
+await p.getByRole('button', { name: /reset merge/i }).click();
+await p.waitForTimeout(400);
 
 const [csv] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download cleaned csv/i }).click()]);
 await csv.saveAs(`${out}/cleaned.csv`);

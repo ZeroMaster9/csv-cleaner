@@ -24,9 +24,10 @@ The file never leaves the browser. There is no upload, no server and no account.
 - Sorts the rows by any column, read as numbers or as letters, ascending or descending. Blank cells stay at the end, and rows that are not numbers go after the ones that are. Picking a column only stages the choice: the rows move when you press Apply, and Reset order puts them back the way the file had them.
 - Flags values it cannot settle (an impossible date, text in a number column, a short form that could mean two things). They are left as they were and listed.
   A leading zero settles the separator question: `0.025` and `0,025` are read as decimals, never as thousands groups, so they are not flagged.
+- Combines a second CSV: stack its rows under this file with the columns lined up by name, or join it on a column both files share. The second file is cleaned the same way first, and the join keeps the first row for a repeated key, so it never multiplies the rows. Picking a file only stages it: nothing is combined until you press Apply, and Reset merge takes it back out.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
 - Profile: inferred types, distributions for numeric and date columns, value counts for text columns, missing-value patterns, outliers (flagged, never deleted) and a ranked list of issues.
-- Download the cleaned CSV, in the row order on screen. Once columns are split or merged, a second download offers the cleaned file with the new columns in it; the first download stays the cleaned file on its own. Download the summary of every change as a text file, or copy it.
+- Download the cleaned CSV, in the row order on screen. Once columns are split or merged, or a second file is combined in, a second download offers the cleaned file with those changes in it; the first download stays the cleaned file on its own. Download the summary of every change as a text file, or copy it.
 
 Nothing is changed silently. Every change is counted per column.
 

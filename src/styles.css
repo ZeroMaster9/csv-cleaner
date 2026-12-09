@@ -1298,6 +1298,13 @@ code {
   width: 132px;
 }
 
+.panel input[type="file"] {
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 100%;
+}
+
 .applied-list,
 .merge-list {
   margin: 12px 0 0;

@@ -8,6 +8,7 @@ import Preview from './components/Preview.jsx';
 import MissingPanel from './components/MissingPanel.jsx';
 import ColumnsPanel from './components/ColumnsPanel.jsx';
 import SortPanel from './components/SortPanel.jsx';
+import CombinePanel from './components/CombinePanel.jsx';
 import { detectDelimiter, detectHeaderRow, parseCsv, toCsv } from './lib/csv.js';
 import { DEFAULT_OPTIONS, cleanTable } from './lib/clean.js';
 import { profileTable } from './lib/profile.js';
@@ -20,6 +21,7 @@ import {
   sortRows,
   splitColumn
 } from './lib/structure.js';
+import { joinTables, stackTables } from './lib/merge.js';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const READ_MS = 2000;
@@ -43,13 +45,25 @@ function columnsName(fileName) {
   return `${fileName.replace(/\.(csv|txt)$/i, '')}-cleaned-columns.csv`;
 }
 
+function combinedName(fileName) {
+  return `${fileName.replace(/\.(csv|txt)$/i, '')}-combined.csv`;
+}
+
 const EMPTY_SPLIT = { column: '', separator: 'comma', custom: '' };
 const EMPTY_MERGE = { first: '', second: '', separator: 'space', custom: '' };
 const EMPTY_SORT = { column: '', kind: 'number', direction: 'asc' };
+const EMPTY_COMBINE = { mode: 'stack', key: '', other: null };
 
 function buildResult(
   text,
-  { dedupeKey = '', missing = {}, split = EMPTY_SPLIT, merge = EMPTY_MERGE, sort = EMPTY_SORT } = {}
+  {
+    dedupeKey = '',
+    missing = {},
+    split = EMPTY_SPLIT,
+    merge = EMPTY_MERGE,
+    sort = EMPTY_SORT,
+    combine = EMPTY_COMBINE
+  } = {}
 ) {
   const delimiter = detectDelimiter(text);
   const parsed = parseCsv(text, delimiter);
@@ -96,6 +110,40 @@ function buildResult(
     }
   }
 
+  // A second file comes in after the column changes: either its rows are
+  // stacked under these, lined up by column name, or its other columns are
+  // joined onto the rows that share a key.
+  let combined = null;
+  if (combine.other) {
+    if (combine.mode === 'stack') {
+      const stacked = stackTables(header, rows, combine.other);
+      header = stacked.header;
+      rows = stacked.rows;
+      entries = null;
+      combined = {
+        id: 'combine',
+        label: `Stacked ${combine.other.name} under this file`,
+        detail: `${stacked.addedRows} rows added, ${stacked.addedColumns} new ${
+          stacked.addedColumns === 1 ? 'column' : 'columns'
+        }`
+      };
+    } else if (combine.key) {
+      const joined = joinTables(header, rows, combine.other, { key: combine.key });
+      if (joined) {
+        header = joined.header;
+        rows = joined.rows;
+        entries = null;
+        combined = {
+          id: 'combine',
+          label: `Joined ${combine.other.name} on ${combine.key}`,
+          detail: `${joined.matched} rows matched, ${joined.missing} with no match, ${joined.addedColumns} new ${
+            joined.addedColumns === 1 ? 'column' : 'columns'
+          }, ${joined.unused} rows in the other file not used`
+        };
+      }
+    }
+  }
+
   // Sorting runs last, on the rows as they stand after the column changes, so
   // the new columns can be sorted on too.
   let order = null;
@@ -108,7 +156,7 @@ function buildResult(
     }
   }
 
-  return { ...cleaned, header, rows, entries, structure, sort: order };
+  return { ...cleaned, header, rows, entries, structure, combine: combined, sort: order };
 }
 
 export default function App() {
@@ -125,6 +173,9 @@ export default function App() {
   const [mergeDraft, setMergeDraft] = useState(EMPTY_MERGE);
   const [sort, setSort] = useState(EMPTY_SORT);
   const [sortDraft, setSortDraft] = useState(EMPTY_SORT);
+  const [combine, setCombine] = useState(EMPTY_COMBINE);
+  const [combineDraft, setCombineDraft] = useState(EMPTY_COMBINE);
+  const otherId = useRef(0);
   const [problem, setProblem] = useState('');
   const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -154,11 +205,11 @@ export default function App() {
   const outcome = useMemo(() => {
     if (!input) return null;
     try {
-      return { result: buildResult(input.text, { dedupeKey, missing, split, merge, sort }) };
+      return { result: buildResult(input.text, { dedupeKey, missing, split, merge, sort, combine }) };
     } catch (error) {
       return { error: error.message };
     }
-  }, [input, dedupeKey, missing, split, merge, sort]);
+  }, [input, dedupeKey, missing, split, merge, sort, combine]);
 
   const controlColumns = (base && base.result ? base.result.header : null) || (outcome && outcome.result ? outcome.result.header : []);
   const missingColumns =
@@ -170,6 +221,11 @@ export default function App() {
   const columnsPending =
     JSON.stringify(splitDraft) !== JSON.stringify(split) || JSON.stringify(mergeDraft) !== JSON.stringify(merge);
   const sortPending = JSON.stringify(sortDraft) !== JSON.stringify(sort);
+  const combinePending =
+    Boolean(combineDraft.other) &&
+    (combineDraft.mode !== combine.mode ||
+      combineDraft.key !== combine.key ||
+      combineDraft.other.id !== (combine.other ? combine.other.id : null));
 
   const result = outcome && outcome.result;
 
@@ -177,7 +233,9 @@ export default function App() {
   // column changes are applied this is the same result, so it is not built twice.
   const cleanedOnly = useMemo(() => {
     if (!input) return null;
-    if (outcome && outcome.result && outcome.result.structure.length === 0) return outcome;
+    if (outcome && outcome.result && outcome.result.structure.length === 0 && !outcome.result.combine) {
+      return outcome;
+    }
     try {
       return { result: buildResult(input.text, { dedupeKey, missing, sort }) };
     } catch (error) {
@@ -208,6 +266,8 @@ export default function App() {
       setMergeDraft(EMPTY_MERGE);
       setSort(EMPTY_SORT);
       setSortDraft(EMPTY_SORT);
+      setCombine(EMPTY_COMBINE);
+      setCombineDraft(EMPTY_COMBINE);
       setTab('report');
       setStageName(name);
       setStage('reading');
@@ -234,6 +294,45 @@ export default function App() {
     },
     [load]
   );
+
+  // The second file is cleaned the same way as the first as soon as it is
+  // picked, so stacking and joining compare cleaned values. Nothing is combined
+  // until Apply.
+  const pickOther = useCallback(async (fileList) => {
+    const file = fileList && fileList[0];
+    if (!file) return;
+    if (file.size > MAX_BYTES) {
+      setProblem('That file is over 25 MB. This tool is meant for files a person can look at.');
+      return;
+    }
+    try {
+      const text = await file.text();
+      const delimiter = detectDelimiter(text);
+      const parsed = parseCsv(text, delimiter);
+      if (!parsed.rows.length) throw new Error('No rows found in that file.');
+      const hasHeader = detectHeaderRow(parsed.rows);
+      const cleaned = cleanTable(parsed.rows, {
+        hasHeader,
+        options: DEFAULT_OPTIONS,
+        delimiter,
+        hadBom: parsed.hadBom,
+        dedupeKey: []
+      });
+      otherId.current += 1;
+      setProblem('');
+      setCombineDraft((current) => ({
+        ...current,
+        other: {
+          id: otherId.current,
+          name: file.name,
+          header: cleaned.header,
+          rows: cleaned.rows
+        }
+      }));
+    } catch (error) {
+      setProblem(error.message);
+    }
+  }, []);
 
   const loadSample = useCallback(async () => {
     try {
@@ -294,9 +393,19 @@ export default function App() {
     saveCsv(result, columnsName(input.name));
   };
 
+  // One extra download for everything beyond cleaning: the split and merged
+  // columns, and the other file when one is combined in.
+  const hasExtra = Boolean(result) && (result.structure.length > 0 || Boolean(result.combine));
+
+  const downloadExtra = () => {
+    if (!result) return;
+    if (result.combine) saveCsv(result, combinedName(input.name));
+    else saveCsv(result, columnsName(input.name));
+  };
+
   const downloadSummary = () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile, result.structure, result.sort);
+    const text = summaryText(result.report, input.name, profile, result.structure, result.sort, result.combine);
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -310,7 +419,7 @@ export default function App() {
 
   const copySummary = async () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile, result.structure, result.sort);
+    const text = summaryText(result.report, input.name, profile, result.structure, result.sort, result.combine);
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -394,22 +503,29 @@ export default function App() {
                 <h2>{input.name}</h2>
                 <p className="muted">
                   {input.from === 'sample' ? 'Bundled sample file. ' : ''}
-                  {result.report.rowsIn} rows read, {result.header.length} columns
+                  {result.report.rowsIn} rows read, {result.report.columns.length} columns
                   {result.report.hadBom ? ', byte order mark removed' : ''}.
+                  {result.combine && combine.other
+                    ? ` Combined with ${combine.other.name}: ${result.rows.length} rows, ${result.header.length} columns in total.`
+                    : ''}
                 </p>
               </div>
               <div className="result-actions">
                 <button className="btn primary" type="button" onClick={download}>
                   Download cleaned CSV
                 </button>
-                {result.structure.length > 0 && (
+                {hasExtra && (
                   <button
                     className="btn"
                     type="button"
-                    onClick={downloadWithColumns}
-                    title="The cleaned file with the split and merged columns added"
+                    onClick={downloadExtra}
+                    title={
+                      result.combine
+                        ? 'The cleaned file with the other file combined in'
+                        : 'The cleaned file with the split and merged columns added'
+                    }
                   >
-                    Download with new columns
+                    {result.combine ? 'Download combined CSV' : 'Download with new columns'}
                   </button>
                 )}
                 <button className="btn" type="button" onClick={downloadSummary}>
@@ -488,6 +604,19 @@ export default function App() {
                 }}
                 pending={sortPending}
                 applied={result.sort}
+              />
+              <CombinePanel
+                header={result.header}
+                combine={combineDraft}
+                onPick={pickOther}
+                onChange={setCombineDraft}
+                onApply={() => setCombine(combineDraft)}
+                onReset={() => {
+                  setCombine(EMPTY_COMBINE);
+                  setCombineDraft(EMPTY_COMBINE);
+                }}
+                pending={combinePending}
+                applied={result.combine}
               />
             </div>
 
