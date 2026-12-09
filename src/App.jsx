@@ -1,0 +1,351 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Dropzone from './components/Dropzone.jsx';
+import Stats from './components/Stats.jsx';
+import QualityReport from './components/QualityReport.jsx';
+import Profile from './components/Profile.jsx';
+import Preview from './components/Preview.jsx';
+import { detectDelimiter, detectHeaderRow, parseCsv, toCsv } from './lib/csv.js';
+import { DEFAULT_OPTIONS, cleanTable } from './lib/clean.js';
+import { profileTable } from './lib/profile.js';
+import { summaryText } from './lib/report.js';
+
+const MAX_BYTES = 25 * 1024 * 1024;
+const SAMPLE_URL = `${import.meta.env.BASE_URL}sample/messy-orders.csv`;
+const TABS = [
+  { id: 'report', label: 'Quality report' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'preview', label: 'Preview' }
+];
+
+function cleanedName(fileName) {
+  return `${fileName.replace(/\.(csv|txt)$/i, '')}-cleaned.csv`;
+}
+
+function buildResult(text, dedupeKey) {
+  const delimiter = detectDelimiter(text);
+  const parsed = parseCsv(text, delimiter);
+  if (!parsed.rows.length) throw new Error('No rows found in that file.');
+  const hasHeader = detectHeaderRow(parsed.rows);
+  return cleanTable(parsed.rows, {
+    hasHeader,
+    options: DEFAULT_OPTIONS,
+    delimiter,
+    hadBom: parsed.hadBom,
+    dedupeKey: dedupeKey ? [dedupeKey] : []
+  });
+}
+
+export default function App() {
+  const [input, setInput] = useState(null);
+  const [dedupeKey, setDedupeKey] = useState('');
+  const [problem, setProblem] = useState('');
+  const [dragging, setDragging] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState('report');
+
+  const outcome = useMemo(() => {
+    if (!input) return null;
+    try {
+      return { result: buildResult(input.text, dedupeKey) };
+    } catch (error) {
+      return { error: error.message };
+    }
+  }, [input, dedupeKey]);
+
+  const result = outcome && outcome.result;
+  const profile = useMemo(
+    () => (result ? profileTable(result.header, result.rows, result.report) : null),
+    [result]
+  );
+
+  const load = useCallback((text, name, from) => {
+    if (!text || !text.trim()) {
+      setProblem('That file is empty.');
+      return;
+    }
+    setInput({ text, name, from });
+    setDedupeKey('');
+    setProblem('');
+    setTab('report');
+  }, []);
+
+  const handleFiles = useCallback(
+    async (fileList) => {
+      const file = fileList && fileList[0];
+      if (!file) return;
+      if (file.size > MAX_BYTES) {
+        setProblem('That file is over 25 MB. This tool is meant for files a person can look at.');
+        return;
+      }
+      load(await file.text(), file.name, 'file');
+    },
+    [load]
+  );
+
+  const loadSample = useCallback(async () => {
+    try {
+      const response = await fetch(SAMPLE_URL);
+      if (!response.ok) throw new Error('missing');
+      load(await response.text(), 'messy-orders.csv', 'sample');
+    } catch {
+      setProblem('Could not load the sample file. Upload your own CSV instead.');
+    }
+  }, [load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch(SAMPLE_URL);
+        if (!response.ok) return;
+        const text = await response.text();
+        if (!cancelled) load(text, 'messy-orders.csv', 'sample');
+      } catch {
+        /* keep the empty state */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [load]);
+
+  useEffect(() => {
+    const onDragOver = (event) => {
+      event.preventDefault();
+      setDragging(true);
+    };
+    const onDragLeave = (event) => {
+      if (!event.relatedTarget) setDragging(false);
+    };
+    const onDrop = (event) => {
+      event.preventDefault();
+      setDragging(false);
+      handleFiles(event.dataTransfer && event.dataTransfer.files);
+    };
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, [handleFiles]);
+
+  const download = () => {
+    if (!result) return;
+    const csv = toCsv([result.header, ...result.rows], result.report.delimiter);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = cleanedName(input.name);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  const copySummary = async () => {
+    if (!result) return;
+    const text = summaryText(result.report, input.name, profile);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  };
+
+  const shownError = problem || (outcome && outcome.error);
+
+  return (
+    <div className="app">
+      <header className="site-header">
+        <div className="shell header-inner">
+          <span className="brand">
+            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#4338ca" />
+              <path d="M9 12h14M9 17h9M9 22h6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M19 22.5l2.4 2.4L26 20" stroke="#a5b4fc" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            CSV Cleaner
+          </span>
+          <nav className="header-nav">
+            <span className="badge">Runs in your browser</span>
+            <a className="gh-link" href="https://github.com/ZeroMaster9/csv-cleaner" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main className="shell">
+        <section className="hero">
+          <h1>Clean a messy CSV and see what was wrong with it</h1>
+          <p className="lede">
+            Drop an order export in and get three things back: a cleaned file, a report of every change, and a
+            profile of the data. Duplicate rows, mixed dates, currency symbols, stray spaces and empty cells are
+            handled. Anything that cannot be settled is flagged, never guessed.
+          </p>
+          <p className="privacy">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2l7 3v6c0 4.5-3 8-7 11-4-3-7-6.5-7-11V5l7-3z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Your file never leaves this tab. No upload, no server, no account.
+          </p>
+        </section>
+
+        {shownError && (
+          <div className="alert" role="alert">
+            {shownError}
+          </div>
+        )}
+
+        {!result && (
+          <Dropzone
+            onFiles={handleFiles}
+            onPasteText={(text) => load(text, 'pasted.csv', 'paste')}
+            onLoadSample={loadSample}
+            dragging={dragging}
+          />
+        )}
+
+        {result && (
+          <>
+            <section className="result-bar">
+              <div className="result-title">
+                <h2>{input.name}</h2>
+                <p className="muted">
+                  {input.from === 'sample' ? 'Bundled sample file. ' : ''}
+                  {result.report.rowsIn} rows read, {result.header.length} columns
+                  {result.report.hadBom ? ', byte order mark removed' : ''}.
+                </p>
+              </div>
+              <div className="result-actions">
+                <button className="btn primary" type="button" onClick={download}>
+                  Download cleaned CSV
+                </button>
+                <button className="btn" type="button" onClick={copySummary}>
+                  {copied ? 'Copied' : 'Copy summary'}
+                </button>
+                <button
+                  className="btn ghost"
+                  type="button"
+                  onClick={() => {
+                    setInput(null);
+                    setProblem('');
+                  }}
+                >
+                  New file
+                </button>
+              </div>
+            </section>
+
+            <div className="controls">
+              <label htmlFor="dedupe-key">Drop rows repeating one column</label>
+              <select id="dedupe-key" value={dedupeKey} onChange={(event) => setDedupeKey(event.target.value)}>
+                <option value="">Off, exact rows only</option>
+                {result.header.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <span className="muted small">
+                {dedupeKey
+                  ? `${result.report.duplicatesByKey.removed} rows removed on ${dedupeKey}, first one kept`
+                  : 'Keeps the first row of each set of identical rows'}
+              </span>
+            </div>
+
+            <Stats report={result.report} />
+
+            <div className="tabs" role="tablist">
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
+                  className={tab === item.id ? 'active' : ''}
+                  onClick={() => setTab(item.id)}
+                >
+                  {item.label}
+                  {item.id === 'profile' && profile && profile.issues.length > 0 && (
+                    <span className="tab-count">{profile.issues.length}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {tab === 'report' && <QualityReport report={result.report} />}
+            {tab === 'profile' && profile && <Profile profile={profile} report={result.report} />}
+            {tab === 'preview' && <Preview header={result.header} entries={result.entries} />}
+          </>
+        )}
+
+        <section className="how">
+          <h2>What it does</h2>
+          <div className="how-grid">
+            <div className="how-card">
+              <h3>Reads the file properly</h3>
+              <p>
+                Works out the delimiter and whether the first row is a header. Quoted fields, commas inside a
+                field, line breaks inside a field and a byte order mark are all handled.
+              </p>
+            </div>
+            <div className="how-card">
+              <h3>Cleans what is certain</h3>
+              <p>
+                Trims spaces, drops duplicate rows, writes dates as YYYY-MM-DD, turns &ldquo;EGP 1,299.00&rdquo;
+                into 1299, and blanks placeholders such as N/A, null or a lone dash.
+              </p>
+            </div>
+            <div className="how-card">
+              <h3>Flags what is not</h3>
+              <p>
+                A date that could be 5 April or 4 May, a value like 1.234, text sitting in a column of numbers:
+                left exactly as they are and listed, with the reason, so you decide.
+              </p>
+            </div>
+            <div className="how-card">
+              <h3>Profiles the result</h3>
+              <p>
+                Types, missing values, distributions, common values and outliers, plus a ranked list of the
+                problems that would hurt an analysis most.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="shell footer-inner">
+          <span>CSV Cleaner</span>
+          <a href="https://github.com/ZeroMaster9/csv-cleaner" target="_blank" rel="noreferrer">
+            Source on GitHub
+          </a>
+        </div>
+      </footer>
+
+      {dragging && (
+        <div className="drop-overlay">
+          <div className="drop-overlay-inner">Drop the CSV to clean it</div>
+        </div>
+      )}
+    </div>
+  );
+}
