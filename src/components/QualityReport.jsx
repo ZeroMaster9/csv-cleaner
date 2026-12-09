@@ -1,5 +1,5 @@
 import { CHANGE_LABELS } from '../lib/clean.js';
-import { TYPE_LABELS } from '../lib/values.js';
+import { NUMBER_FIX_LABELS, TYPE_LABELS } from '../lib/values.js';
 import { flagGroups } from '../lib/report.js';
 
 const number = (value) => new Intl.NumberFormat('en-US').format(value);
@@ -9,9 +9,7 @@ function typeLabel(kind) {
 }
 
 export default function QualityReport({ report }) {
-  const fixed = report.steps
-    .map((step) => ({ ...step, count: report.changes[step.id] || 0 }))
-    .filter((step) => step.count > 0);
+  const fixed = report.fixes || [];
 
   const touched = report.columns.filter((column) => column.changed > 0 || column.flagged > 0);
 
@@ -63,10 +61,10 @@ export default function QualityReport({ report }) {
             <p className="muted">Nothing needed changing. The file was already tidy.</p>
           ) : (
             <ul className="fix-list">
-              {fixed.map((step) => (
-                <li key={step.id}>
-                  <span className="fix-count">{number(step.count)}</span>
-                  <span>{CHANGE_LABELS[step.id] || step.label}</span>
+              {fixed.map((fix) => (
+                <li key={fix.id}>
+                  <span className="fix-count">{number(fix.count)}</span>
+                  <span>{fix.label}</span>
                 </li>
               ))}
               {report.duplicates > 0 && (
@@ -147,7 +145,19 @@ export default function QualityReport({ report }) {
           <p className="muted small">What changed in each column, and an example of each change.</p>
           <div className="column-detail">
             {touched.map((column) => {
-              const chips = Object.entries(column.changes).filter(([, count]) => count > 0);
+              const chips = [];
+              for (const [id, count] of Object.entries(column.changes)) {
+                if (!count) continue;
+                if (id === 'number') {
+                  for (const [key, label] of Object.entries(NUMBER_FIX_LABELS)) {
+                    if (column.numberFixes[key]) {
+                      chips.push({ key: `number-${key}`, count: column.numberFixes[key], label: label.toLowerCase() });
+                    }
+                  }
+                } else {
+                  chips.push({ key: id, count, label: (CHANGE_LABELS[id] || id).toLowerCase() });
+                }
+              }
               return (
                 <div className="detail-card" key={column.name}>
                   <div className="detail-head">
@@ -155,9 +165,9 @@ export default function QualityReport({ report }) {
                     {column.flagged > 0 && <span className="pill warn">{column.flagged} flagged</span>}
                   </div>
                   <div className="chips">
-                    {chips.map(([id, count]) => (
-                      <span className="chip" key={id}>
-                        {number(count)} {CHANGE_LABELS[id] ? CHANGE_LABELS[id].toLowerCase() : id}
+                    {chips.map((chip) => (
+                      <span className="chip" key={chip.key}>
+                        {number(chip.count)} {chip.label}
                       </span>
                     ))}
                   </div>

@@ -1,20 +1,24 @@
 // Checks the number rewriting on its own, without a browser.
 //
 // The rule: only the decoration goes (currency symbols, thousands separators,
-// brackets). Every digit the file carried stays, so a value that is really a
-// code keeps its places instead of being rounded.
+// brackets, trailing zeros). Every digit the file carried stays, so a value that
+// is really a code keeps its places instead of being rounded, and a plain number
+// is never touched at all.
 
-import { parseNumber, classify } from '../src/lib/values.js';
+import { classify, parseNumber } from '../src/lib/values.js';
+import { cleanTable } from '../src/lib/clean.js';
 
 let failures = 0;
 
 function eq(label, actual, expected) {
-  if (actual === expected) {
-    console.log(`ok   ${label}: ${JSON.stringify(actual)}`);
+  const a = JSON.stringify(actual);
+  const e = JSON.stringify(expected);
+  if (a === e) {
+    console.log(`ok   ${label}: ${a}`);
     return;
   }
   failures += 1;
-  console.log(`FAIL ${label}: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
+  console.log(`FAIL ${label}: got ${a}, expected ${e}`);
 }
 
 function text(raw) {
@@ -22,22 +26,73 @@ function text(raw) {
   return parsed.ok ? parsed.text : `not a number (${parsed.reason || 'unreadable'})`;
 }
 
+function fixes(raw) {
+  const parsed = parseNumber(raw);
+  return parsed.ok ? Object.keys(parsed.fixes).filter((key) => parsed.fixes[key]) : [];
+}
+
+// Long decimals keep every place.
 eq('eleven places kept', text('1.23456789012'), '1.23456789012');
-eq('seven places kept', text('12.3456789'), '12.3456789');
+eq('sixteen places kept', text('0.0597809849598081'), '0.0597809849598081');
+eq('thirteen places kept', text('12.8634618371626'), '12.8634618371626');
 eq('nineteen places kept', text('0.1234567890123456789'), '0.1234567890123456789');
 eq('thirty digit integer kept', text('123456789012345678901234567890'), '123456789012345678901234567890');
-eq('currency and separators still go', text('EGP 1,299.00'), '1299');
-eq('dollar sign and trailing zeros', text('$45.00'), '45');
-eq('thousands separator with decimals', text('1,234.56'), '1234.56');
-eq('trailing zeros trimmed', text('480.00'), '480');
+eq('a plain decimal has nothing to fix', fixes('0.0597809849598081'), []);
+
+// The decoration still goes, and each reason is counted separately.
+eq('currency and separators', text('EGP 1,299.00'), '1299');
+eq('currency and separators reasons', fixes('EGP 1,299.00'), ['currency', 'separators', 'zeros']);
+eq('dollar sign', text('$45.678900'), '45.6789');
+eq('dollar sign reasons', fixes('$45.678900'), ['currency', 'zeros']);
+eq('thousands separator only', text('1,234.56'), '1234.56');
+eq('thousands separator reasons', fixes('1,234.56'), ['separators']);
+eq('trailing zeros only', text('480.00'), '480');
+eq('trailing zeros reasons', fixes('480.00'), ['zeros']);
 eq('brackets mean negative', text('(12.50)'), '-12.5');
+eq('brackets reasons', fixes('(12.50)'), ['sign', 'zeros']);
 eq('trailing minus means negative', text('12.5-'), '-12.5');
 eq('decimal comma kept', text('12,75'), '12.75');
-eq('ambiguous 1.234 is still left alone', text('1.234'), 'not a number (could be 1.234 or 1234)');
+eq('thousands comma', text('1,234'), '1234');
+eq('thousands comma reasons', fixes('1,234'), ['separators']);
+eq('a comma that could be either is refused', text('1,2345'), 'not a number (could be a decimal comma or a thousands separator)');
+eq('leading zeros kept', text('007'), '007');
+
+// A leading zero settles the separator question.
+eq('0.025 is a decimal', text('0.025'), '0.025');
+eq('0.025 is not ambiguous', parseNumber('0.025').ambiguous === true, false);
+eq('0.625 is a decimal', text('0.625'), '0.625');
+eq('0,025 is a decimal comma', text('0,025'), '0.025');
+eq('0.025 reads as a decimal column value', classify('0.025'), 'decimal');
+
+// Genuinely ambiguous values are still refused.
+eq('1.234 is still left alone', text('1.234'), 'not a number (could be 1.234 or 1234)');
+eq('3.125 is still left alone', text('3.125'), 'not a number (could be 1.234 or 1234)');
 eq('text is not a number', text('2 pcs'), 'not a number (unreadable)');
-eq('leading zeros still dropped', text('007'), '7');
-eq('long decimal reads as decimal', classify('0.0000001'), 'decimal');
-eq('whole value with a zero reads as integer', classify('5.0'), 'integer');
+
+// End to end through the cleaner.
+const rows = [
+  ['value', 'label'],
+  ['0.0597809849598081', 'plain'],
+  ['0.025', 'leading zero'],
+  ['3.125', 'ambiguous'],
+  ['EGP 1,299.00', 'currency'],
+  ['480.00', 'zeros'],
+  ['2 pcs', 'text']
+];
+const { report } = cleanTable(rows, { hasHeader: true });
+
+eq('only the decorated numbers were rewritten', report.changes.number, 2);
+eq('no ambiguity flag on 0.025', report.flags.filter((flag) => flag.value === '0.025').length, 0);
+eq('3.125 is flagged once, as ambiguous', report.flags.filter((flag) => flag.value === '3.125').length, 1);
+eq('text in a number column is still flagged', report.flags.filter((flag) => flag.value === '2 pcs').length, 1);
+eq('currency fix counted', report.numberFixes.currency, 1);
+eq('separators fix counted', report.numberFixes.separators, 1);
+eq('trailing zeros fix counted', report.numberFixes.zeros, 2);
+eq(
+  'the fix list names what happened',
+  report.fixes.map((fix) => fix.label),
+  ['Removed currency symbols', 'Removed thousands separators', 'Dropped trailing zeros']
+);
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`);

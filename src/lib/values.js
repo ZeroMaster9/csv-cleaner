@@ -27,10 +27,27 @@ export const TYPE_LABELS = {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// The text keeps every digit the file carried. Only the decoration goes: currency
-// symbols, thousands separators and brackets. Trailing zeros after the decimal
-// point are dropped because they add nothing, and nothing else is touched, so a
-// code like 1.23456789012 keeps all of its places instead of being rounded.
+// What was taken out of a number, so the report can say what actually changed
+// instead of calling every rewrite a currency cleanup.
+export const NUMBER_FIX_LABELS = {
+  currency: 'Removed currency symbols',
+  separators: 'Removed thousands separators',
+  sign: 'Wrote a bracketed or trailing minus in front',
+  zeros: 'Dropped trailing zeros'
+};
+
+const FIX_REASONS = {
+  currency: 'currency symbol',
+  separators: 'thousands separator or spaces',
+  sign: 'brackets or a trailing minus',
+  zeros: 'trailing zeros'
+};
+
+// The text keeps every digit the file carried, leading zeros included. Only the
+// decoration goes: currency symbols, thousands separators and brackets. Trailing
+// zeros after the decimal point are dropped because they add nothing, and nothing
+// else is touched, so a code like 1.23456789012 keeps all of its places and is
+// never rounded.
 function formatNumber(normalised, negative) {
   let whole = normalised;
   let fraction = '';
@@ -39,36 +56,50 @@ function formatNumber(normalised, negative) {
     whole = normalised.slice(0, dot);
     fraction = normalised.slice(dot + 1).replace(/0+$/, '');
   }
-  whole = whole.replace(/^0+(?=\d)/, '');
   const text = fraction ? `${whole}.${fraction}` : whole;
-  return negative && text !== '0' ? `-${text}` : text;
+  return negative && /[1-9]/.test(text) ? `-${text}` : text;
 }
+
+// A leading zero settles the separator question: nothing is written as 0.025 for
+// twenty five, and 0,025 is a decimal comma, not a thousands group.
+const onlyZeros = (digits) => /^0+$/.test(digits);
 
 export function parseNumber(raw) {
   let s = String(raw ?? '').trim();
   if (!s) return { ok: false };
   if (/%\s*$/.test(s)) return { ok: false };
 
+  const fixes = { currency: false, separators: false, sign: false, zeros: false };
+
   let currency = null;
   const found = s.match(CURRENCY_RE);
   if (found) {
     currency = found[0];
+    fixes.currency = true;
     s = s.replace(CURRENCY_RE, '').trim();
   }
 
   let negative = false;
   if (/^\(.*\)$/.test(s)) {
     negative = true;
+    fixes.sign = true;
     s = s.slice(1, -1).trim();
   }
   if (/-$/.test(s)) {
     negative = true;
+    fixes.sign = true;
     s = s.slice(0, -1).trim();
   }
-  s = s.replace(/^\+/, '');
+  if (/^\+/.test(s)) {
+    fixes.sign = true;
+    s = s.replace(/^\+/, '');
+  }
 
   if (!s || !/^[0-9][0-9.,'\s]*$/.test(s)) return { ok: false };
+
+  const spaced = s;
   s = s.replace(/[\s']/g, '');
+  if (s !== spaced) fixes.separators = true;
 
   const hasComma = s.includes(',');
   const hasDot = s.includes('.');
@@ -88,18 +119,29 @@ export function parseNumber(raw) {
       }
       normalised = s.replace(/,/g, '');
     }
+    fixes.separators = true;
   } else if (hasComma) {
-    if (/^\d{1,3}(,\d{3})+$/.test(s)) normalised = s.replace(/,/g, '');
-    else if (/^\d+,\d{1,2}$/.test(s)) normalised = s.replace(',', '.');
-    else if (/^\d+,\d+$/.test(s)) {
-      return { ok: false, ambiguous: true, reason: 'could be a decimal comma or a thousands separator' };
+    const whole = s.slice(0, s.indexOf(','));
+    if (/^\d{1,3}(,\d{3})+$/.test(s) && !onlyZeros(whole)) {
+      normalised = s.replace(/,/g, '');
+      fixes.separators = true;
+    } else if (/^\d+,\d{1,2}$/.test(s)) {
+      normalised = s.replace(',', '.');
+    } else if (/^\d+,\d+$/.test(s)) {
+      if (onlyZeros(whole)) normalised = s.replace(',', '.');
+      else return { ok: false, ambiguous: true, reason: 'could be a decimal comma or a thousands separator' };
     } else return { ok: false };
   } else if (hasDot) {
     if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
-      if (s.split('.').length - 1 === 1) {
+      const whole = s.slice(0, s.indexOf('.'));
+      if (onlyZeros(whole)) {
+        normalised = s;
+      } else if (s.split('.').length - 1 === 1) {
         return { ok: false, ambiguous: true, reason: 'could be 1.234 or 1234' };
+      } else {
+        normalised = s.replace(/\./g, '');
+        fixes.separators = true;
       }
-      normalised = s.replace(/\./g, '');
     } else if (/^\d*\.\d+$/.test(s)) {
       normalised = s;
     } else {
@@ -113,13 +155,23 @@ export function parseNumber(raw) {
   const magnitude = Number(normalised);
   if (!Number.isFinite(magnitude)) return { ok: false };
   const text = formatNumber(normalised, negative);
+  const dot = normalised.indexOf('.');
+  if (dot >= 0 && /0$/.test(normalised.slice(dot + 1))) fixes.zeros = true;
   return {
     ok: true,
     value: negative ? -magnitude : magnitude,
     text,
     kind: text.includes('.') ? 'decimal' : 'integer',
-    currency
+    currency,
+    fixes
   };
+}
+
+export function fixReason(fixes) {
+  const reasons = Object.keys(FIX_REASONS)
+    .filter((key) => fixes && fixes[key])
+    .map((key) => FIX_REASONS[key]);
+  return reasons.length ? reasons.join(', ') : 'a number written with decoration';
 }
 
 function buildDate(year, month, day, time) {

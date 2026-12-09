@@ -1,7 +1,6 @@
 // The plain text summary, written to be pasted into a message or a report.
 
 import { DELIMITER_NAMES } from './csv.js';
-import { CHANGE_LABELS } from './clean.js';
 import { TYPE_LABELS } from './values.js';
 
 export function flagGroups(report) {
@@ -34,12 +33,10 @@ export function summaryText(report, fileName = 'file.csv', profile = null) {
   }
   lines.push('');
 
-  const fixed = report.steps
-    .map((step) => ({ label: CHANGE_LABELS[step.id] || step.label, count: report.changes[step.id] || 0 }))
-    .filter((step) => step.count > 0);
+  const fixed = report.fixes || [];
   if (fixed.length) {
     lines.push('What was fixed');
-    for (const step of fixed) lines.push(`- ${step.label}: ${cells(step.count)}`);
+    for (const fix of fixed) lines.push(`- ${fix.label}: ${cells(fix.count)}`);
     lines.push('');
   }
 

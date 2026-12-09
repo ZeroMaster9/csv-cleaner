@@ -5,7 +5,7 @@
 // touched a cell, and every change is counted per column so the report can show
 // what happened and where. Nothing is ever changed without being reported.
 
-import { PLACEHOLDERS, classify, columnDateHint, parseDate, parseNumber } from './values.js';
+import { NUMBER_FIX_LABELS, PLACEHOLDERS, classify, columnDateHint, fixReason, parseDate, parseNumber } from './values.js';
 
 const SEPARATOR = '\u0001';
 
@@ -58,14 +58,17 @@ export const CELL_STEPS = [
   },
   {
     id: 'number',
-    label: 'Rewrote numbers without currency or separators',
-    why: 'currency symbol, thousands separator or brackets',
+    label: 'Tidied numbers',
+    why: 'a number written with decoration',
     enabled: (options) => options.normaliseNumbers,
     run: (value) => {
       const number = parseNumber(value);
-      if (number.ok) return { value: number.text };
       if (number.ambiguous) return { value, flag: number.reason };
-      return { value };
+      if (!number.ok) return { value };
+      // A plain number that is already plain stays exactly as it arrived: no
+      // rounding, no reformatting, nothing to report.
+      if (number.text === value) return { value };
+      return { value: number.text, fixes: number.fixes, why: fixReason(number.fixes) };
     }
   }
 ];
@@ -96,6 +99,8 @@ function cleanCell(raw, context) {
   const original = String(raw == null ? '' : raw);
   let value = original;
   const applied = [];
+  const reasons = [];
+  let fixes = null;
   let flag = null;
 
   for (const step of context.steps) {
@@ -103,12 +108,14 @@ function cleanCell(raw, context) {
     const result = step.run(value, context);
     if (result.value !== value) {
       applied.push(step.id);
+      reasons.push(result.why || step.why);
       value = result.value;
+      if (result.fixes) fixes = { ...(fixes || {}), ...result.fixes };
     }
     if (result.flag) flag = result.flag;
   }
 
-  return { value, applied, flag, changed: value !== original };
+  return { value, applied, reasons, fixes, flag, changed: value !== original };
 }
 
 export function cleanTable(
@@ -126,6 +133,8 @@ export function cleanTable(
     columns: [],
     flags: [],
     changes: Object.fromEntries(CELL_STEPS.map((step) => [step.id, 0])),
+    numberFixes: Object.fromEntries(Object.keys(NUMBER_FIX_LABELS).map((key) => [key, 0])),
+    fixes: [],
     steps: steps.map((step) => ({ id: step.id, label: step.label })),
     ragged: [],
     delimiter,
@@ -176,6 +185,7 @@ export function cleanTable(
     changed: 0,
     flagged: 0,
     changes: Object.fromEntries(CELL_STEPS.map((step) => [step.id, 0])),
+    numberFixes: Object.fromEntries(Object.keys(NUMBER_FIX_LABELS).map((key) => [key, 0])),
     examples: [],
     rows: dataRows.length
   }));
@@ -209,8 +219,14 @@ export function cleanTable(
         stat.changes[id] += 1;
       }
       if (result.applied.length && stat.examples.length < 3) {
-        const why = result.applied.map((id) => CELL_STEPS.find((step) => step.id === id).why).join(', ');
-        stat.examples.push({ before: raw, after: result.value, why });
+        stat.examples.push({ before: raw, after: result.value, why: result.reasons.join(', ') });
+      }
+      if (result.fixes) {
+        for (const [key, on] of Object.entries(result.fixes)) {
+          if (!on) continue;
+          report.numberFixes[key] += 1;
+          stat.numberFixes[key] += 1;
+        }
       }
       if (result.flag) {
         flags.push({ row: fileRow, column: header[c], value: raw, reason: result.flag });
@@ -243,15 +259,17 @@ export function cleanTable(
     if (!filled || numbers / filled < 0.6) return;
     for (const entry of entries) {
       const value = entry.cells[c];
-      if (value && classify(value, hints[c]) === 'text') {
-        flags.push({
-          row: entry.fileRow,
-          column: header[c],
-          value: entry.raw[c],
-          reason: 'not a number in a column of numbers, left as it is'
-        });
-        stat.flagged += 1;
-      }
+      if (!value) continue;
+      if (classify(value, hints[c]) !== 'text') continue;
+      // A number the parser refused to settle already has its own reason listed.
+      if (parseNumber(value).ambiguous) continue;
+      flags.push({
+        row: entry.fileRow,
+        column: header[c],
+        value: entry.raw[c],
+        reason: 'not a number in a column of numbers, left as it is'
+      });
+      stat.flagged += 1;
     }
   });
 
@@ -301,6 +319,21 @@ export function cleanTable(
   report.missingBefore = stats.reduce((sum, stat) => sum + stat.missingBefore, 0);
   report.missingAfter = stats.reduce((sum, stat) => sum + stat.missingAfter, 0);
   report.typeChanges = stats.filter((stat) => stat.typeBefore !== stat.typeAfter);
+
+  // What was fixed, in the words that match what actually happened. The number
+  // step is split by reason, so a plain decimal is never called a currency fix.
+  report.fixes = [];
+  for (const step of CELL_STEPS) {
+    if (step.id === 'number') {
+      for (const [key, label] of Object.entries(NUMBER_FIX_LABELS)) {
+        if (report.numberFixes[key]) {
+          report.fixes.push({ id: `number-${key}`, label, count: report.numberFixes[key] });
+        }
+      }
+    } else if (report.changes[step.id]) {
+      report.fixes.push({ id: step.id, label: step.label, count: report.changes[step.id] });
+    }
+  }
 
   return { header, rows: kept.map((entry) => entry.cells), entries: kept, report };
 }
