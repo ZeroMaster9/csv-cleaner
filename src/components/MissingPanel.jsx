@@ -1,14 +1,16 @@
 // Per column choices for empty cells. Nothing is filled or dropped until the
-// user picks it, and the report says how many cells each choice touched.
+// user picks it and presses Apply, and the report says how many cells each
+// choice touched.
 
-export default function MissingPanel({ columns, policies, onChange }) {
+export default function MissingPanel({ columns, policies, onChange, onApply, pending }) {
   if (!columns.length) return null;
 
   return (
     <section className="card panel">
       <h2>Empty cells</h2>
       <p className="muted small">
-        Blanks are left alone unless you choose here. Filling or dropping is counted and listed like every other change.
+        Blanks are left alone unless you choose here. Filling or dropping is counted and listed like every other
+        change. Nothing changes until you press Apply.
       </p>
       <div className="panel-rows">
         {columns.map((column) => {
@@ -38,6 +40,12 @@ export default function MissingPanel({ columns, policies, onChange }) {
             </div>
           );
         })}
+      </div>
+      <div className="panel-actions">
+        <span className="muted small">{pending ? 'Choices not applied yet' : ''}</span>
+        <button className="btn primary small" type="button" onClick={onApply} disabled={!pending}>
+          Apply
+        </button>
       </div>
     </section>
   );

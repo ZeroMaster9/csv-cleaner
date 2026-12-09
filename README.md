@@ -19,7 +19,8 @@ The file never leaves the browser. There is no upload, no server and no account.
   - writes values that differ only by case one way, using the spelling the file uses most often, and lists every group it merged
   - maps a one or two letter form onto its category when only one value in that column can be its full form (`M` next to `Male`), and flags it instead when two could (`A` next to `Active` and `Archived`)
   - fills or drops rows with empty cells, column by column, counting what each choice touched
-- Splits a column into several on a separator you pick, or joins two columns into a new one, after cleaning.
+- Splits a column into several on a separator you pick, or joins two columns into a new one, after cleaning. Picking a column or a separator only stages the choice: it is applied when you press Apply, and Reset columns undoes it.
+- Per column choices for empty cells (keep, fill or drop) also wait for Apply.
 - Flags values it cannot settle (an impossible date, text in a number column, a short form that could mean two things). They are left as they were and listed.
   A leading zero settles the separator question: `0.025` and `0,025` are read as decimals, never as thousands groups, so they are not flagged.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.

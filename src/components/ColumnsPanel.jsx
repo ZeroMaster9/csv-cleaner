@@ -1,13 +1,18 @@
 // Split one column into several, or join two into a new one. Both run on the
-// cleaned rows, both are listed under the controls, and both can be reset.
+// cleaned rows. Picking a column or a separator only stages the choice: nothing
+// changes until Apply is pressed. Both are listed under the controls, and both
+// can be reset.
 
 import { MERGE_SEPARATORS, SPLIT_SEPARATORS } from '../lib/structure.js';
 
-export default function ColumnsPanel({ header, split, merge, onSplit, onMerge, applied }) {
+export default function ColumnsPanel({ header, split, merge, onSplit, onMerge, onApply, onReset, pending, applied }) {
   return (
     <section className="card panel">
       <h2>Split or merge columns</h2>
-      <p className="muted small">Runs after cleaning, on the cleaned values. Pick a separator; nothing is guessed.</p>
+      <p className="muted small">
+        Runs after cleaning, on the cleaned values. Pick a separator; nothing is guessed. Nothing changes until you
+        press Apply.
+      </p>
 
       <div className="panel-row">
         <span className="panel-name">Split</span>
@@ -93,6 +98,13 @@ export default function ColumnsPanel({ header, split, merge, onSplit, onMerge, a
         )}
       </div>
 
+      <div className="panel-actions">
+        <span className="muted small">{pending ? 'Choices not applied yet' : ''}</span>
+        <button className="btn primary small" type="button" onClick={onApply} disabled={!pending}>
+          Apply
+        </button>
+      </div>
+
       {applied.length > 0 && (
         <>
           <ul className="applied-list">
@@ -103,10 +115,7 @@ export default function ColumnsPanel({ header, split, merge, onSplit, onMerge, a
               </li>
             ))}
           </ul>
-          <button className="btn ghost small" type="button" onClick={() => {
-            onSplit({ column: '', separator: 'comma', custom: '' });
-            onMerge({ first: '', second: '', separator: 'space', custom: '' });
-          }}>
+          <button className="btn ghost small" type="button" onClick={onReset}>
             Reset columns
           </button>
         </>

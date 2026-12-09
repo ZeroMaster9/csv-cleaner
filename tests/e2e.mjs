@@ -28,23 +28,34 @@ for (const [n, t] of [['quality','Quality report'],['profile','Profile'],['previ
   await p.screenshot({ path: `${out}/4-${n}.png`, fullPage: true });
 }
 
-// Empty cells: dropping rows for a blank column changes rows out, and can be put back.
+// Empty cells: the choice only stages, Apply drops the rows, and Apply again puts them back.
 const rowsOutValue = () => p.locator('.stat', { hasText: 'Rows out' }).locator('.stat-value').innerText();
 const beforeDrop = await rowsOutValue();
+const emptyApply = p.locator('section.panel', { hasText: 'Empty cells' }).getByRole('button', { name: 'Apply' });
 await p.getByRole('combobox', { name: 'Empty cells in Notes' }).selectOption('drop');
+await p.waitForTimeout(400);
+if ((await rowsOutValue()) !== beforeDrop) throw new Error('choosing a drop for empty cells applied without pressing Apply');
+await emptyApply.click();
 await p.waitForTimeout(500);
 if ((await rowsOutValue()) === beforeDrop) throw new Error('dropping rows for an empty Notes cell changed nothing');
 if (!(await p.getByRole('button', { name: /download summary/i }).isVisible())) throw new Error('results vanished after the empty cell choice');
 await p.getByRole('combobox', { name: 'Empty cells in Notes' }).selectOption('keep');
+await emptyApply.click();
 await p.waitForTimeout(500);
 if ((await rowsOutValue()) !== beforeDrop) throw new Error('putting the empty cells back did not restore rows out');
 
-// Splitting a column adds columns, and Reset puts them back.
+// Splitting a column only stages the choice; Apply adds the columns, and Reset puts them back.
+const columnsApply = p.locator('section.panel', { hasText: 'Split or merge columns' }).getByRole('button', { name: 'Apply' });
 await p.getByRole('combobox', { name: 'Column to split' }).selectOption('Customer');
 await p.getByRole('combobox', { name: 'Separator to split on' }).selectOption('space');
 await p.waitForTimeout(500);
-if (!(await p.getByRole('columnheader', { name: 'Customer 1' }).count())) throw new Error('splitting Customer added no columns');
+if (await p.getByRole('columnheader', { name: 'Customer 1' }).count()) throw new Error('picking a split column applied without pressing Apply');
 await p.screenshot({ path: `${out}/5-panels.png`, fullPage: true });
+await columnsApply.click();
+await p.waitForTimeout(500);
+if (!(await p.getByRole('columnheader', { name: 'Customer 1' }).count())) throw new Error('splitting Customer added no columns');
+if (await columnsApply.isEnabled()) throw new Error('Apply stayed live after the choices were applied');
+await p.screenshot({ path: `${out}/5b-applied.png`, fullPage: true });
 await p.getByRole('button', { name: /reset columns/i }).click();
 await p.waitForTimeout(400);
 if (await p.getByRole('columnheader', { name: 'Customer 1' }).count()) throw new Error('reset columns left the split columns behind');

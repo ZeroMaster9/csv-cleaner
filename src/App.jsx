@@ -86,9 +86,15 @@ function buildResult(text, { dedupeKey = '', missing = {}, split = EMPTY_SPLIT, 
 export default function App() {
   const [input, setInput] = useState(null);
   const [dedupeKey, setDedupeKey] = useState('');
+  // The choices below are staged in a draft. Only what has been applied feeds
+  // the result, so picking a column or a separator changes nothing until the
+  // Apply button is pressed.
   const [missing, setMissing] = useState({});
+  const [missingDraft, setMissingDraft] = useState({});
   const [split, setSplit] = useState(EMPTY_SPLIT);
+  const [splitDraft, setSplitDraft] = useState(EMPTY_SPLIT);
   const [merge, setMerge] = useState(EMPTY_MERGE);
+  const [mergeDraft, setMergeDraft] = useState(EMPTY_MERGE);
   const [problem, setProblem] = useState('');
   const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -128,6 +134,12 @@ export default function App() {
   const missingColumns =
     base && base.result ? base.result.report.columns.filter((column) => column.missingAfter > 0) : [];
 
+  // A panel's Apply button is live only while its draft differs from what is
+  // already applied.
+  const missingPending = JSON.stringify(missingDraft) !== JSON.stringify(missing);
+  const columnsPending =
+    JSON.stringify(splitDraft) !== JSON.stringify(split) || JSON.stringify(mergeDraft) !== JSON.stringify(merge);
+
   const result = outcome && outcome.result;
   const profile = useMemo(
     () => (result ? profileTable(result.header, result.rows, result.report) : null),
@@ -146,8 +158,11 @@ export default function App() {
       setInput(null);
       setDedupeKey('');
       setMissing({});
+      setMissingDraft({});
       setSplit(EMPTY_SPLIT);
+      setSplitDraft(EMPTY_SPLIT);
       setMerge(EMPTY_MERGE);
+      setMergeDraft(EMPTY_MERGE);
       setTab('report');
       setStageName(name);
       setStage('reading');
@@ -371,15 +386,28 @@ export default function App() {
             <div className="panels">
               <MissingPanel
                 columns={missingColumns}
-                policies={missing}
-                onChange={(name, policy) => setMissing((current) => ({ ...current, [name]: policy }))}
+                policies={missingDraft}
+                onChange={(name, policy) => setMissingDraft((current) => ({ ...current, [name]: policy }))}
+                onApply={() => setMissing(missingDraft)}
+                pending={missingPending}
               />
               <ColumnsPanel
                 header={controlColumns}
-                split={split}
-                merge={merge}
-                onSplit={setSplit}
-                onMerge={setMerge}
+                split={splitDraft}
+                merge={mergeDraft}
+                onSplit={setSplitDraft}
+                onMerge={setMergeDraft}
+                onApply={() => {
+                  setSplit(splitDraft);
+                  setMerge(mergeDraft);
+                }}
+                onReset={() => {
+                  setSplit(EMPTY_SPLIT);
+                  setSplitDraft(EMPTY_SPLIT);
+                  setMerge(EMPTY_MERGE);
+                  setMergeDraft(EMPTY_MERGE);
+                }}
+                pending={columnsPending}
                 applied={result.structure}
               />
             </div>

@@ -1270,6 +1270,18 @@ code {
   min-width: 78px;
 }
 
+.panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.panel-actions .btn.small {
+  margin-top: 0;
+}
+
 .panel select,
 .panel input[type="text"] {
   font: inherit;
