@@ -1,14 +1,14 @@
 const STEPS = [
   {
     id: 'reading',
-    title: 'Reading your CSV',
-    short: 'Read the file',
+    title: 'Reading the file',
+    short: 'Reading the file',
     detail: 'Opening the file, working out the delimiter and whether the first row is a header.'
   },
   {
     id: 'cleaning',
-    title: 'Cleaning your CSV',
-    short: 'Clean the values',
+    title: 'Cleaning the file',
+    short: 'Cleaning the file',
     detail: 'Trimming spaces, settling dates and numbers, then profiling every column.'
   }
 ];

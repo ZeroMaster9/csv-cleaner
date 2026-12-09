@@ -13,9 +13,9 @@ await p.screenshot({ path: `${out}/0-empty.png`, fullPage: true });
 
 // Loading a file shows the two stages before the results.
 await p.getByRole('button', { name: /load the sample file/i }).click();
-await p.getByRole('heading', { name: 'Reading your CSV' }).waitFor({ timeout: 3000 });
+await p.getByRole('heading', { name: 'Reading the file' }).waitFor({ timeout: 3000 });
 await p.screenshot({ path: `${out}/1-reading.png`, fullPage: true });
-await p.getByRole('heading', { name: 'Cleaning your CSV' }).waitFor({ timeout: 5000 });
+await p.getByRole('heading', { name: 'Cleaning the file' }).waitFor({ timeout: 5000 });
 await p.screenshot({ path: `${out}/2-cleaning.png`, fullPage: true });
 
 await p.getByRole('button', { name: /download cleaned csv/i }).waitFor({ timeout: 8000 });
