@@ -8,6 +8,7 @@ import Preview from './components/Preview.jsx';
 import MissingPanel from './components/MissingPanel.jsx';
 import ColumnsPanel from './components/ColumnsPanel.jsx';
 import SortPanel from './components/SortPanel.jsx';
+import FilterPanel from './components/FilterPanel.jsx';
 import CombinePanel from './components/CombinePanel.jsx';
 import ReportProblem from './components/ReportProblem.jsx';
 import { detectDelimiter, detectHeaderRow, parseCsv, toCsv } from './lib/csv.js';
@@ -23,6 +24,7 @@ import {
   splitColumn
 } from './lib/structure.js';
 import { joinTables, stackTables } from './lib/merge.js';
+import { filterRows } from './lib/filter.js';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const READ_MS = 2000;
@@ -53,6 +55,7 @@ function combinedName(fileName) {
 const EMPTY_SPLIT = { column: '', separator: 'comma', custom: '' };
 const EMPTY_MERGE = { first: '', second: '', separator: 'space', custom: '' };
 const EMPTY_SORT = { column: '', kind: 'number', direction: 'asc' };
+const EMPTY_FILTER = { column: '', condition: 'is', value: '' };
 const EMPTY_COMBINE = { mode: 'stack', key: '', other: null };
 
 function buildResult(
@@ -63,6 +66,7 @@ function buildResult(
     split = EMPTY_SPLIT,
     merge = EMPTY_MERGE,
     sort = EMPTY_SORT,
+    filter = EMPTY_FILTER,
     combine = EMPTY_COMBINE
   } = {}
 ) {
@@ -145,8 +149,20 @@ function buildResult(
     }
   }
 
-  // Sorting runs last, on the rows as they stand after the column changes, so
-  // the new columns can be sorted on too.
+  // Filtering comes next: only the rows that match one condition on one column
+  // are kept, so the second file's rows can be filtered too.
+  let filtered = null;
+  if (filter.column) {
+    const filteredRun = filterRows(header, rows, filter);
+    if (filteredRun) {
+      rows = filteredRun.rows;
+      entries = null;
+      filtered = filteredRun;
+    }
+  }
+
+  // Sorting runs last, on the rows that are left, so the new columns can be
+  // sorted on too.
   let order = null;
   if (sort.column) {
     const sorted = sortRows(header, rows, sort);
@@ -157,7 +173,7 @@ function buildResult(
     }
   }
 
-  return { ...cleaned, header, rows, entries, structure, combine: combined, sort: order };
+  return { ...cleaned, header, rows, entries, structure, combine: combined, filter: filtered, sort: order };
 }
 
 export default function App() {
@@ -174,6 +190,8 @@ export default function App() {
   const [mergeDraft, setMergeDraft] = useState(EMPTY_MERGE);
   const [sort, setSort] = useState(EMPTY_SORT);
   const [sortDraft, setSortDraft] = useState(EMPTY_SORT);
+  const [filter, setFilter] = useState(EMPTY_FILTER);
+  const [filterDraft, setFilterDraft] = useState(EMPTY_FILTER);
   const [combine, setCombine] = useState(EMPTY_COMBINE);
   const [combineDraft, setCombineDraft] = useState(EMPTY_COMBINE);
   const otherId = useRef(0);
@@ -206,15 +224,32 @@ export default function App() {
   const outcome = useMemo(() => {
     if (!input) return null;
     try {
-      return { result: buildResult(input.text, { dedupeKey, missing, split, merge, sort, combine }) };
+      return { result: buildResult(input.text, { dedupeKey, missing, split, merge, sort, filter, combine }) };
     } catch (error) {
       return { error: error.message };
     }
-  }, [input, dedupeKey, missing, split, merge, sort, combine]);
+  }, [input, dedupeKey, missing, split, merge, sort, filter, combine]);
 
   const controlColumns = (base && base.result ? base.result.header : null) || (outcome && outcome.result ? outcome.result.header : []);
   const missingColumns =
     base && base.result ? base.result.report.columns.filter((column) => column.missingAfter > 0) : [];
+
+  // Values already in the column chosen for the filter, offered as suggestions,
+  // but only when the column holds few enough of them to list.
+  const filterValues = useMemo(() => {
+    const source = base && base.result;
+    if (!source || !filterDraft.column) return [];
+    const index = source.header.indexOf(filterDraft.column);
+    if (index < 0) return [];
+    const seen = new Set();
+    for (const row of source.rows) {
+      const value = String(row[index] == null ? '' : row[index]).trim();
+      if (!value) continue;
+      seen.add(value);
+      if (seen.size > 50) return [];
+    }
+    return [...seen].sort((a, b) => a.localeCompare(b));
+  }, [base, filterDraft.column]);
 
   // A panel's Apply button is live only while its draft differs from what is
   // already applied.
@@ -222,6 +257,7 @@ export default function App() {
   const columnsPending =
     JSON.stringify(splitDraft) !== JSON.stringify(split) || JSON.stringify(mergeDraft) !== JSON.stringify(merge);
   const sortPending = JSON.stringify(sortDraft) !== JSON.stringify(sort);
+  const filterPending = JSON.stringify(filterDraft) !== JSON.stringify(filter);
   const combinePending =
     Boolean(combineDraft.other) &&
     (combineDraft.mode !== combine.mode ||
@@ -238,11 +274,11 @@ export default function App() {
       return outcome;
     }
     try {
-      return { result: buildResult(input.text, { dedupeKey, missing, sort }) };
+      return { result: buildResult(input.text, { dedupeKey, missing, sort, filter }) };
     } catch (error) {
       return { error: error.message };
     }
-  }, [input, dedupeKey, missing, sort, outcome]);
+  }, [input, dedupeKey, missing, sort, filter, outcome]);
   const profile = useMemo(
     () => (result ? profileTable(result.header, result.rows, result.report) : null),
     [result]
@@ -267,6 +303,8 @@ export default function App() {
       setMergeDraft(EMPTY_MERGE);
       setSort(EMPTY_SORT);
       setSortDraft(EMPTY_SORT);
+      setFilter(EMPTY_FILTER);
+      setFilterDraft(EMPTY_FILTER);
       setCombine(EMPTY_COMBINE);
       setCombineDraft(EMPTY_COMBINE);
       setTab('report');
@@ -406,7 +444,15 @@ export default function App() {
 
   const downloadSummary = () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile, result.structure, result.sort, result.combine);
+    const text = summaryText(
+      result.report,
+      input.name,
+      profile,
+      result.structure,
+      result.sort,
+      result.combine,
+      result.filter
+    );
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -420,7 +466,15 @@ export default function App() {
 
   const copySummary = async () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile, result.structure, result.sort, result.combine);
+    const text = summaryText(
+      result.report,
+      input.name,
+      profile,
+      result.structure,
+      result.sort,
+      result.combine,
+      result.filter
+    );
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -509,6 +563,9 @@ export default function App() {
                   {result.combine && combine.other
                     ? ` Combined with ${combine.other.name}: ${result.rows.length} rows, ${result.header.length} columns in total.`
                     : ''}
+                  {result.filter
+                    ? ` Filtered on ${result.filter.column}: ${result.filter.kept} of ${result.filter.rowsIn} rows kept.`
+                    : ''}
                 </p>
               </div>
               <div className="result-actions">
@@ -593,6 +650,19 @@ export default function App() {
                 }}
                 pending={columnsPending}
                 applied={result.structure}
+              />
+              <FilterPanel
+                header={result.header}
+                filter={filterDraft}
+                onChange={setFilterDraft}
+                onApply={() => setFilter(filterDraft)}
+                onReset={() => {
+                  setFilter(EMPTY_FILTER);
+                  setFilterDraft(EMPTY_FILTER);
+                }}
+                pending={filterPending}
+                applied={result.filter}
+                suggestions={filterValues}
               />
               <SortPanel
                 header={result.header}

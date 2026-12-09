@@ -4,6 +4,7 @@
 import { DEFAULT_OPTIONS, cleanTable } from '../src/lib/clean.js';
 import { mergeColumns, sortRows, splitColumn } from '../src/lib/structure.js';
 import { joinTables, stackTables } from '../src/lib/merge.js';
+import { filterRows, readDate, readNumber } from '../src/lib/filter.js';
 
 let failures = 0;
 
@@ -185,6 +186,71 @@ eq(
   null
 );
 eq('join: a key missing from one file does nothing', joinTables(stackHeader, stackRows, secondFile, { key: 'Coupon' }), null);
+
+// Filtering rows: one condition on one column, with everything it left out
+// counted, and a value the condition cannot be read on reported instead of
+// forced to one side.
+const filterHeader = ['Name', 'Total', 'Date'];
+const filterIn = [
+  ['Ali', '120', '2026-10-01'],
+  ['Sara', '9', '2026-11-05'],
+  ['Mona', '1000', '2026-09-20'],
+  ['Hany', 'n/a', '2026-12-01'],
+  ['Nour', '', 'not a date']
+];
+
+const more = filterRows(filterHeader, filterIn, { column: 'Total', condition: 'more', value: '100' });
+eq('filter numbers: rows kept', more.rows.map((row) => row[0]), ['Ali', 'Mona']);
+eq('filter numbers: everything left out counted', [more.kept, more.removed, more.blank, more.unread], [2, 1, 1, 1]);
+eq('filter numbers: the value that could not be read', more.unreadValues, ['n/a']);
+eq('filter numbers: label', more.label, 'Kept rows where Total is more than 100');
+eq(
+  'filter numbers: detail counted',
+  more.detail,
+  '2 of 5 rows kept, 1 did not match, 1 had no value, 1 could not be read as a number'
+);
+
+eq('filter numbers: less than', filterRows(filterHeader, filterIn, { column: 'Total', condition: 'less', value: '100' }).rows.map((row) => row[0]), ['Sara']);
+eq('filter letters: is ignores case', filterRows(filterHeader, filterIn, { column: 'Name', condition: 'is', value: 'sara' }).rows.map((row) => row[0]), ['Sara']);
+eq(
+  'filter letters: is not',
+  filterRows(filterHeader, filterIn, { column: 'Name', condition: 'isNot', value: 'Sara' }).rows.map((row) => row[0]),
+  ['Ali', 'Mona', 'Hany', 'Nour']
+);
+eq(
+  'filter letters: contains',
+  filterRows(filterHeader, filterIn, { column: 'Name', condition: 'contains', value: 'an' }).rows.map((row) => row[0]),
+  ['Hany']
+);
+eq(
+  'filter letters: does not contain',
+  filterRows(filterHeader, filterIn, { column: 'Name', condition: 'notContains', value: 'an' }).rows.map((row) => row[0]),
+  ['Ali', 'Sara', 'Mona', 'Nour']
+);
+eq('filter empty: only the rows with nothing there', filterRows(filterHeader, filterIn, { column: 'Total', condition: 'empty' }).rows.map((row) => row[0]), ['Nour']);
+eq(
+  'filter not empty: the rows with something there',
+  filterRows(filterHeader, filterIn, { column: 'Total', condition: 'notEmpty' }).rows.map((row) => row[0]),
+  ['Ali', 'Sara', 'Mona', 'Hany']
+);
+
+const before = filterRows(filterHeader, filterIn, { column: 'Date', condition: 'before', value: '2026-10-15' });
+eq('filter dates: rows before a date', before.rows.map((row) => row[0]), ['Ali', 'Mona']);
+eq('filter dates: a value that is not a date counted apart', [before.unread, before.unreadValues], [1, ['not a date']]);
+eq('filter dates: detail counted', before.detail, '2 of 5 rows kept, 2 did not match, 1 could not be read as a date');
+eq(
+  'filter dates: after',
+  filterRows(filterHeader, filterIn, { column: 'Date', condition: 'after', value: '2026-10-15' }).rows.map((row) => row[0]),
+  ['Sara', 'Hany']
+);
+
+eq('filter: a value that is not a number is refused', filterRows(filterHeader, filterIn, { column: 'Total', condition: 'more', value: 'lots' }), null);
+eq('filter: a value that is not a date is refused', filterRows(filterHeader, filterIn, { column: 'Date', condition: 'before', value: '5 April' }), null);
+eq('filter: no value at all does nothing', filterRows(filterHeader, filterIn, { column: 'Name', condition: 'is', value: '  ' }), null);
+eq('filter: a column that is not there does nothing', filterRows(filterHeader, filterIn, { column: 'Gone', condition: 'is', value: 'Ali' }), null);
+eq('filter: a date that does not exist is not a date', readDate('2026-02-30'), null);
+eq('filter: a thousands separator is not read as a number', readNumber('1,299'), null);
+eq('filter: a plain number is read', readNumber('1299.5'), 1299.5);
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`);

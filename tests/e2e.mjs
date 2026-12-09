@@ -133,13 +133,60 @@ await p.getByRole('button', { name: /reset order/i }).click();
 await p.waitForTimeout(400);
 if ((await firstRow()) !== beforeSort) throw new Error('reset order did not put the rows back');
 
-// Combining a second file: its own box, its own Apply. Picking a file stages
-// it, Apply stacks its rows, and Reset merge takes them back out.
+// Filtering: its own box and its own Apply. Picking a column and a value stages
+// the choice, Apply keeps only the matching rows, and Reset filter puts them
+// back.
 const rowsCount = async () => {
   const text = await p.locator('.preview-head p.muted').innerText();
   const match = text.match(/of (\d+) rows/);
   return match ? Number(match[1]) : -1;
 };
+if (!(await p.getByRole('heading', { name: 'Filter rows' }).count())) throw new Error('the filter box is missing');
+const beforeFilter = await rowsCount();
+const filterApply = p.getByRole('button', { name: 'Apply filter' });
+if (await filterApply.isEnabled()) throw new Error('the filter Apply is live before a column and a value are chosen');
+await p.getByRole('combobox', { name: 'Column to filter on' }).selectOption('Total');
+await p.getByRole('combobox', { name: 'Filter condition' }).selectOption('more');
+await p.locator('input[aria-label="Value to keep rows on"]').fill('500');
+await p.waitForTimeout(400);
+if ((await rowsCount()) !== beforeFilter) throw new Error('picking a filter changed the rows before Apply');
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.screenshot({ path: `${out}/8-filter-staged.png`, fullPage: true });
+await filterApply.click();
+await p.waitForTimeout(600);
+const afterFilter = await rowsCount();
+if (!(afterFilter > 0 && afterFilter < beforeFilter)) throw new Error(`filtering kept ${afterFilter} of ${beforeFilter} rows`);
+const filterLine = await p.locator('.panel', { hasText: 'Filter rows' }).locator('.applied-list li').innerText();
+const keptMatch = filterLine.match(/(\d[\d,]*) of ([\d,]+) rows kept/);
+if (!keptMatch) throw new Error('the filter did not say how many rows it kept: ' + filterLine);
+if (Number(keptMatch[1].replace(/,/g, '')) !== afterFilter) {
+  throw new Error(`the filter counted ${keptMatch[1]} rows kept but the preview shows ${afterFilter}`);
+}
+if (Number(keptMatch[2].replace(/,/g, '')) !== beforeFilter) throw new Error('the filter did not count the rows it started from');
+const filterTotals = (await totalValues()).map((text) => Number(text.replace(/[^0-9.-]/g, '')));
+if (!filterTotals.length) throw new Error('no numbers on screen after filtering');
+for (const total of filterTotals) {
+  if (!(total > 500)) throw new Error('a row below the filter value was kept: ' + total);
+}
+const barText = await p.locator('.result-title p').innerText();
+if (!/Filtered on Total/.test(barText)) throw new Error('the result line does not say the rows are filtered');
+const [filteredFile] = await Promise.all([
+  p.waitForEvent('download'),
+  p.getByRole('button', { name: /download cleaned csv/i }).click()
+]);
+await filteredFile.saveAs(`${out}/filtered.csv`);
+const filteredLines = readFileSync(`${out}/filtered.csv`, 'utf8').trim().split('\n');
+if (filteredLines.length - 1 !== afterFilter) {
+  throw new Error(`the cleaned download has ${filteredLines.length - 1} rows, the screen shows ${afterFilter}`);
+}
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.screenshot({ path: `${out}/8b-filtered.png`, fullPage: true });
+await p.getByRole('button', { name: /reset filter/i }).click();
+await p.waitForTimeout(500);
+if ((await rowsCount()) !== beforeFilter) throw new Error('reset filter did not put the rows back');
+
+// Combining a second file: its own box, its own Apply. Picking a file stages
+// it, Apply stacks its rows, and Reset merge takes them back out.
 const beforeCombine = await rowsCount();
 const secondFile = `${out}/second.csv`;
 writeFileSync(secondFile, 'Order ID,Coupon\nORD-1000,10\nORD-1001,20\nORD-1002,\n');

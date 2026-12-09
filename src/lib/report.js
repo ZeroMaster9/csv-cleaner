@@ -12,7 +12,15 @@ export function flagGroups(report) {
 const num = (value) => new Intl.NumberFormat('en-US').format(value);
 const cells = (count) => `${num(count)} ${count === 1 ? 'cell' : 'cells'}`;
 
-export function summaryText(report, fileName = 'file.csv', profile = null, structure = [], sort = null, combine = null) {
+export function summaryText(
+  report,
+  fileName = 'file.csv',
+  profile = null,
+  structure = [],
+  sort = null,
+  combine = null,
+  filter = null
+) {
   const lines = [];
 
   lines.push(`${fileName} cleaned`);
@@ -73,6 +81,20 @@ export function summaryText(report, fileName = 'file.csv', profile = null, struc
   if (combine) {
     lines.push('Second file');
     lines.push(`- ${combine.label}${combine.detail ? `: ${combine.detail}` : ''}`);
+    lines.push('');
+  }
+
+  if (filter) {
+    lines.push('Rows kept');
+    lines.push(`- ${filter.label}: ${filter.detail}`);
+    if (filter.unread) {
+      const values = filter.unreadValues.map((value) => `"${value}"`).join(', ');
+      const reads = filter.condition === 'before' || filter.condition === 'after' ? 'date' : 'number';
+      lines.push(
+        `- ${num(filter.unread)} rows left out because ${filter.column} is not a ${reads} there` +
+          (values ? `: ${values}` : '')
+      );
+    }
     lines.push('');
   }
 

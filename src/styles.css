@@ -1273,6 +1273,12 @@ code {
   grid-column: 1 / -1;
 }
 
+/* An odd number of panels leaves the last one on a row of its own; give it the
+   whole width rather than half of it. */
+.panels > .panel:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 900px) {
   .panels {
     grid-template-columns: 1fr;
@@ -1320,7 +1326,9 @@ code {
 }
 
 .panel select,
-.panel input[type="text"] {
+.panel input[type="text"],
+.panel input[type="number"],
+.panel input[type="date"] {
   font: inherit;
   font-size: 13px;
   border: 1px solid var(--line-strong);
@@ -1332,6 +1340,11 @@ code {
 }
 
 .panel input[type="text"] {
+  width: 132px;
+}
+
+.panel input[type="number"],
+.panel input[type="date"] {
   width: 132px;
 }
 
