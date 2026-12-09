@@ -27,9 +27,21 @@ export const TYPE_LABELS = {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-function formatNumber(value) {
-  if (Number.isInteger(value)) return String(value);
-  return String(Number(value.toFixed(6)));
+// The text keeps every digit the file carried. Only the decoration goes: currency
+// symbols, thousands separators and brackets. Trailing zeros after the decimal
+// point are dropped because they add nothing, and nothing else is touched, so a
+// code like 1.23456789012 keeps all of its places instead of being rounded.
+function formatNumber(normalised, negative) {
+  let whole = normalised;
+  let fraction = '';
+  const dot = normalised.indexOf('.');
+  if (dot >= 0) {
+    whole = normalised.slice(0, dot);
+    fraction = normalised.slice(dot + 1).replace(/0+$/, '');
+  }
+  whole = whole.replace(/^0+(?=\d)/, '');
+  const text = fraction ? `${whole}.${fraction}` : whole;
+  return negative && text !== '0' ? `-${text}` : text;
 }
 
 export function parseNumber(raw) {
@@ -98,14 +110,14 @@ export function parseNumber(raw) {
   }
 
   if (!/^\d+(\.\d+)?$/.test(normalised)) return { ok: false };
-  let value = Number(normalised);
-  if (!Number.isFinite(value)) return { ok: false };
-  if (negative) value = -value;
+  const magnitude = Number(normalised);
+  if (!Number.isFinite(magnitude)) return { ok: false };
+  const text = formatNumber(normalised, negative);
   return {
     ok: true,
-    value,
-    text: formatNumber(value),
-    kind: Number.isInteger(value) ? 'integer' : 'decimal',
+    value: negative ? -magnitude : magnitude,
+    text,
+    kind: text.includes('.') ? 'decimal' : 'integer',
     currency
   };
 }

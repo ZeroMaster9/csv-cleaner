@@ -13,7 +13,7 @@ The file never leaves the browser. There is no upload, no server and no account.
   - trims stray spaces
   - blanks placeholders such as N/A, null and TBD
   - rewrites dates as YYYY-MM-DD
-  - rewrites numbers without currency symbols or thousands separators
+  - rewrites numbers without currency symbols or thousands separators, keeping every digit after the decimal point (nothing is rounded)
   - drops exact duplicate rows, or duplicates on one chosen column
 - Flags values it cannot settle (an impossible date, text in a number column, an ambiguous `1.234`). They are left as they were and listed.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
@@ -49,6 +49,14 @@ npm test
 ```
 
 The test opens the page in Chrome with playwright-core, checks it starts empty, loads the sample, walks the tabs and downloads the cleaned file. Set `URL` and `OUT` to change the address and where screenshots go.
+
+## Checks without a browser
+
+```bash
+npm run test:unit
+```
+
+`tests/numbers.mjs` calls the number rewriting directly: a long decimal keeps every place, currency symbols and thousands separators still go, and the cases the cleaner refuses to guess are still refused.
 
 ## Deploy on Vercel
 
