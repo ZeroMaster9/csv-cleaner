@@ -25,7 +25,7 @@ The file never leaves the browser. There is no upload, no server and no account.
   A leading zero settles the separator question: `0.025` and `0,025` are read as decimals, never as thousands groups, so they are not flagged.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
 - Profile: inferred types, distributions for numeric and date columns, value counts for text columns, missing-value patterns, outliers (flagged, never deleted) and a ranked list of issues.
-- Download the cleaned CSV. Download the summary of every change as a text file, or copy it.
+- Download the cleaned CSV. Once columns are split or merged, a second download offers the cleaned file with the new columns in it; the first download stays the cleaned file on its own. Download the summary of every change as a text file, or copy it.
 
 Nothing is changed silently. Every change is counted per column.
 

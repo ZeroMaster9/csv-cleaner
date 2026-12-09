@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 const url = process.env.URL || 'http://localhost:4173';
 const out = process.env.OUT || '/downloads';
@@ -20,6 +21,7 @@ await p.screenshot({ path: `${out}/2-cleaning.png`, fullPage: true });
 
 await p.getByRole('button', { name: /download cleaned csv/i }).waitFor({ timeout: 8000 });
 await p.waitForTimeout(400);
+if (await p.getByRole('button', { name: /download with new columns/i }).count()) throw new Error('a columns download is offered before any column change');
 await p.screenshot({ path: `${out}/3-loaded.png`, fullPage: true });
 
 for (const [n, t] of [['quality','Quality report'],['profile','Profile'],['preview','Preview']]) {
@@ -56,9 +58,23 @@ await p.waitForTimeout(500);
 if (!(await p.getByRole('columnheader', { name: 'Customer 1' }).count())) throw new Error('splitting Customer added no columns');
 if (await columnsApply.isEnabled()) throw new Error('Apply stayed live after the choices were applied');
 await p.screenshot({ path: `${out}/5b-applied.png`, fullPage: true });
+
+// Two downloads: the cleaned file on its own, and the cleaned file with the new columns.
+const columnsButton = p.getByRole('button', { name: /download with new columns/i });
+if (!(await columnsButton.count())) throw new Error('no download offered for the split and merged columns');
+const [plain] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download cleaned csv/i }).click()]);
+await plain.saveAs(`${out}/plain.csv`);
+const [withColumns] = await Promise.all([p.waitForEvent('download'), columnsButton.click()]);
+await withColumns.saveAs(`${out}/with-columns.csv`);
+const plainHeader = readFileSync(`${out}/plain.csv`, 'utf8').split('\n')[0];
+const columnsHeader = readFileSync(`${out}/with-columns.csv`, 'utf8').split('\n')[0];
+if (plainHeader.includes('Customer 1')) throw new Error('the cleaned download carries the split columns');
+if (!columnsHeader.includes('Customer 1')) throw new Error('the columns download is missing the split columns');
+if (!withColumns.suggestedFilename().includes('columns')) throw new Error('unexpected columns filename: ' + withColumns.suggestedFilename());
 await p.getByRole('button', { name: /reset columns/i }).click();
 await p.waitForTimeout(400);
 if (await p.getByRole('columnheader', { name: 'Customer 1' }).count()) throw new Error('reset columns left the split columns behind');
+if (await p.getByRole('button', { name: /download with new columns/i }).count()) throw new Error('the columns download stayed after the columns were reset');
 
 const [csv] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download cleaned csv/i }).click()]);
 await csv.saveAs(`${out}/cleaned.csv`);

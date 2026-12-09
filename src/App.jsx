@@ -31,6 +31,10 @@ function summaryName(fileName) {
   return `${fileName.replace(/\.(csv|txt)$/i, '')}-summary.txt`;
 }
 
+function columnsName(fileName) {
+  return `${fileName.replace(/\.(csv|txt)$/i, '')}-cleaned-columns.csv`;
+}
+
 const EMPTY_SPLIT = { column: '', separator: 'comma', custom: '' };
 const EMPTY_MERGE = { first: '', second: '', separator: 'space', custom: '' };
 
@@ -141,6 +145,18 @@ export default function App() {
     JSON.stringify(splitDraft) !== JSON.stringify(split) || JSON.stringify(mergeDraft) !== JSON.stringify(merge);
 
   const result = outcome && outcome.result;
+
+  // The cleaned file on its own, without the split or merged columns. When no
+  // column changes are applied this is the same result, so it is not built twice.
+  const cleanedOnly = useMemo(() => {
+    if (!input) return null;
+    if (outcome && outcome.result && outcome.result.structure.length === 0) return outcome;
+    try {
+      return { result: buildResult(input.text, { dedupeKey, missing }) };
+    } catch (error) {
+      return { error: error.message };
+    }
+  }, [input, dedupeKey, missing, outcome]);
   const profile = useMemo(
     () => (result ? profileTable(result.header, result.rows, result.report) : null),
     [result]
@@ -223,18 +239,30 @@ export default function App() {
     };
   }, [handleFiles]);
 
-  const download = () => {
-    if (!result) return;
-    const csv = toCsv([result.header, ...result.rows], result.report.delimiter);
+  const saveCsv = (file, name) => {
+    const csv = toCsv([file.header, ...file.rows], file.report.delimiter);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = cleanedName(input.name);
+    link.download = name;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  // The cleaned file, with nothing added: the split and merged columns are not in it.
+  const download = () => {
+    const file = cleanedOnly && cleanedOnly.result;
+    if (!file) return;
+    saveCsv(file, cleanedName(input.name));
+  };
+
+  // The cleaned file with the split and merged columns in it.
+  const downloadWithColumns = () => {
+    if (!result) return;
+    saveCsv(result, columnsName(input.name));
   };
 
   const downloadSummary = () => {
@@ -345,6 +373,16 @@ export default function App() {
                 <button className="btn primary" type="button" onClick={download}>
                   Download cleaned CSV
                 </button>
+                {result.structure.length > 0 && (
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={downloadWithColumns}
+                    title="The cleaned file with the split and merged columns added"
+                  >
+                    Download with new columns
+                  </button>
+                )}
                 <button className="btn" type="button" onClick={downloadSummary}>
                   Download summary
                 </button>
