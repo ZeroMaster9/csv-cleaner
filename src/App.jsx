@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Dropzone from './components/Dropzone.jsx';
+import Progress from './components/Progress.jsx';
 import Stats from './components/Stats.jsx';
 import QualityReport from './components/QualityReport.jsx';
 import Profile from './components/Profile.jsx';
@@ -10,6 +11,8 @@ import { profileTable } from './lib/profile.js';
 import { summaryText } from './lib/report.js';
 
 const MAX_BYTES = 25 * 1024 * 1024;
+const READ_MS = 2000;
+const CLEAN_MS = 2000;
 const SAMPLE_URL = `${import.meta.env.BASE_URL}sample/messy-orders.csv`;
 const TABS = [
   { id: 'report', label: 'Quality report' },
@@ -46,6 +49,16 @@ export default function App() {
   const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState('report');
+  const [stage, setStage] = useState('');
+  const [stageName, setStageName] = useState('');
+  const timers = useRef([]);
+
+  const clearTimers = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
+
+  useEffect(() => clearTimers, [clearTimers]);
 
   const outcome = useMemo(() => {
     if (!input) return null;
@@ -62,16 +75,30 @@ export default function App() {
     [result]
   );
 
-  const load = useCallback((text, name, from) => {
-    if (!text || !text.trim()) {
-      setProblem('That file is empty.');
-      return;
-    }
-    setInput({ text, name, from });
-    setDedupeKey('');
-    setProblem('');
-    setTab('report');
-  }, []);
+  const load = useCallback(
+    (text, name, from) => {
+      if (!text || !text.trim()) {
+        setProblem('That file is empty.');
+        return;
+      }
+      // Show the work as it happens: reading the file, then cleaning it, then the results.
+      clearTimers();
+      setProblem('');
+      setInput(null);
+      setDedupeKey('');
+      setTab('report');
+      setStageName(name);
+      setStage('reading');
+      timers.current = [
+        setTimeout(() => setStage('cleaning'), READ_MS),
+        setTimeout(() => {
+          setInput({ text, name, from });
+          setStage('');
+        }, READ_MS + CLEAN_MS)
+      ];
+    },
+    [clearTimers]
+  );
 
   const handleFiles = useCallback(
     async (fileList) => {
@@ -215,7 +242,9 @@ export default function App() {
           </div>
         )}
 
-        {!result && (
+        {!result && stage && <Progress stage={stage} fileName={stageName} />}
+
+        {!result && !stage && (
           <Dropzone
             onFiles={handleFiles}
             onPasteText={(text) => load(text, 'pasted.csv', 'paste')}
@@ -249,6 +278,8 @@ export default function App() {
                   className="btn ghost"
                   type="button"
                   onClick={() => {
+                    clearTimers();
+                    setStage('');
                     setInput(null);
                     setProblem('');
                   }}

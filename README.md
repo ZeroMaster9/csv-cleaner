@@ -7,6 +7,7 @@ The file never leaves the browser. There is no upload, no server and no account.
 ## What it does
 
 - Opens on an empty page ready for a new file. Loads a CSV by drag and drop, file picker or paste, or with one click on the bundled messy sample.
+- Shows the work as it happens, reading the file and then cleaning and profiling it, so the results never appear out of nowhere.
 - Detects the delimiter (comma, semicolon, tab, pipe), the header row and a byte order mark. Quoted fields, embedded commas and multiline cells are read correctly.
 - Cleans the data:
   - trims stray spaces
