@@ -12,7 +12,7 @@ if (await p.getByRole('button', { name: /download/i }).count()) throw new Error(
 await p.screenshot({ path: `${out}/0-empty.png`, fullPage: true });
 
 await p.getByRole('button', { name: /load the sample file/i }).click();
-await p.getByRole('button', { name: /download/i }).first().waitFor({ timeout: 5000 });
+await p.getByRole('button', { name: /download cleaned csv/i }).waitFor({ timeout: 5000 });
 await p.waitForTimeout(500);
 await p.screenshot({ path: `${out}/1-loaded.png`, fullPage: true });
 
@@ -21,7 +21,12 @@ for (const [n, t] of [['quality','Quality report'],['profile','Profile'],['previ
   await p.waitForTimeout(300);
   await p.screenshot({ path: `${out}/2-${n}.png`, fullPage: true });
 }
-const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download/i }).first().click()]);
-await d.saveAs(`${out}/cleaned.csv`);
-console.log('download', d.suggestedFilename(), 'errors', JSON.stringify(errs));
+
+const [csv] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download cleaned csv/i }).click()]);
+await csv.saveAs(`${out}/cleaned.csv`);
+
+const [summary] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download summary/i }).click()]);
+await summary.saveAs(`${out}/summary.txt`);
+
+console.log('cleaned', csv.suggestedFilename(), '| summary', summary.suggestedFilename(), '| errors', JSON.stringify(errs));
 await b.close();

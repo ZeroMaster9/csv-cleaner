@@ -17,7 +17,7 @@ The file never leaves the browser. There is no upload, no server and no account.
 - Flags values it cannot settle (an impossible date, text in a number column, an ambiguous `1.234`). They are left as they were and listed.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
 - Profile: inferred types, distributions for numeric and date columns, value counts for text columns, missing-value patterns, outliers (flagged, never deleted) and a ranked list of issues.
-- Download the cleaned CSV. Copy the summary as text.
+- Download the cleaned CSV. Download the summary of every change as a text file, or copy it.
 
 Nothing is changed silently. Every change is counted per column.
 

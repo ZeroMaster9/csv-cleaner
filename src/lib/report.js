@@ -11,6 +11,7 @@ export function flagGroups(report) {
 }
 
 const num = (value) => new Intl.NumberFormat('en-US').format(value);
+const cells = (count) => `${num(count)} ${count === 1 ? 'cell' : 'cells'}`;
 
 export function summaryText(report, fileName = 'file.csv', profile = null) {
   const lines = [];
@@ -18,7 +19,7 @@ export function summaryText(report, fileName = 'file.csv', profile = null) {
   lines.push(`${fileName} cleaned`);
   lines.push(
     `${num(report.rowsIn)} rows read, ${num(report.rowsOut)} kept, ${num(report.columns.length)} columns. ` +
-      `${num(report.duplicates)} exact duplicate rows removed, ${num(report.cellsChanged)} cells changed, ` +
+      `${num(report.duplicates)} exact duplicate rows removed, ${cells(report.cellsChanged)} changed, ` +
       `${num(report.flags.length)} values left as they were.`
   );
   lines.push('');
@@ -38,7 +39,7 @@ export function summaryText(report, fileName = 'file.csv', profile = null) {
     .filter((step) => step.count > 0);
   if (fixed.length) {
     lines.push('What was fixed');
-    for (const step of fixed) lines.push(`- ${step.label}: ${num(step.count)} cells`);
+    for (const step of fixed) lines.push(`- ${step.label}: ${cells(step.count)}`);
     lines.push('');
   }
 
@@ -48,7 +49,7 @@ export function summaryText(report, fileName = 'file.csv', profile = null) {
       ? TYPE_LABELS[column.typeAfter] || column.typeAfter
       : `${TYPE_LABELS[column.typeBefore] || column.typeBefore} to ${TYPE_LABELS[column.typeAfter] || column.typeAfter}`;
     lines.push(
-      `- ${column.name}: ${type}, ${num(column.missingAfter)} missing, ${num(column.changed)} cells changed` +
+      `- ${column.name}: ${type}, ${num(column.missingAfter)} missing, ${cells(column.changed)} changed` +
         (column.flagged ? `, ${column.flagged} flagged` : '')
     );
   }

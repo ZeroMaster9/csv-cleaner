@@ -21,6 +21,10 @@ function cleanedName(fileName) {
   return `${fileName.replace(/\.(csv|txt)$/i, '')}-cleaned.csv`;
 }
 
+function summaryName(fileName) {
+  return `${fileName.replace(/\.(csv|txt)$/i, '')}-summary.txt`;
+}
+
 function buildResult(text, dedupeKey) {
   const delimiter = detectDelimiter(text);
   const parsed = parseCsv(text, delimiter);
@@ -129,6 +133,20 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
 
+  const downloadSummary = () => {
+    if (!result) return;
+    const text = summaryText(result.report, input.name, profile);
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = summaryName(input.name);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
   const copySummary = async () => {
     if (!result) return;
     const text = summaryText(result.report, input.name, profile);
@@ -220,6 +238,9 @@ export default function App() {
               <div className="result-actions">
                 <button className="btn primary" type="button" onClick={download}>
                   Download cleaned CSV
+                </button>
+                <button className="btn" type="button" onClick={downloadSummary}>
+                  Download summary
                 </button>
                 <button className="btn" type="button" onClick={copySummary}>
                   {copied ? 'Copied' : 'Copy summary'}
