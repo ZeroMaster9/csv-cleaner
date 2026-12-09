@@ -1,0 +1,72 @@
+# CSV Cleaner
+
+Clean a messy CSV in the browser and see what was wrong with it.
+
+The file never leaves the browser. There is no upload, no server and no account. Everything runs in the page.
+
+## What it does
+
+- Loads a CSV by drag and drop, file picker or paste. A messy sample loads on first open.
+- Detects the delimiter (comma, semicolon, tab, pipe), the header row and a byte order mark. Quoted fields, embedded commas and multiline cells are read correctly.
+- Cleans the data:
+  - trims stray spaces
+  - blanks placeholders such as N/A, null and TBD
+  - rewrites dates as YYYY-MM-DD
+  - rewrites numbers without currency symbols or thousands separators
+  - drops exact duplicate rows, or duplicates on one chosen column
+- Flags values it cannot settle (an impossible date, text in a number column, an ambiguous `1.234`). They are left as they were and listed.
+- Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
+- Profile: inferred types, distributions for numeric and date columns, value counts for text columns, missing-value patterns, outliers (flagged, never deleted) and a ranked list of issues.
+- Download the cleaned CSV. Copy the summary as text.
+
+Nothing is changed silently. Every change is counted per column.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open the address Vite prints, usually http://localhost:5173.
+
+## Build
+
+```bash
+npm run build
+npm run preview
+```
+
+The build goes to `dist/`.
+
+## Browser test
+
+```bash
+npm run build
+npm run preview
+npm test
+```
+
+The test opens the page in Chrome with playwright-core, loads the sample, walks the tabs and downloads the cleaned file. Set `URL` and `OUT` to change the address and where screenshots go.
+
+## Deploy on Vercel
+
+1. Push the repo to GitHub.
+2. On Vercel choose Add New, then Project, and import the repo.
+3. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
+4. Deploy.
+
+## Layout
+
+```
+src/lib/        CSV parser, cleaning steps, profiling, report text
+src/components/ Page sections
+public/sample/  Messy sample file
+tests/          Browser test
+```
+
+New cleaning steps go in the `CELL_STEPS` list in `src/lib/clean.js`.
+
+## Licence
+
+MIT
