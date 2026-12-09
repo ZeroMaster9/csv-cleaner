@@ -28,6 +28,27 @@ for (const [n, t] of [['quality','Quality report'],['profile','Profile'],['previ
   await p.screenshot({ path: `${out}/4-${n}.png`, fullPage: true });
 }
 
+// Empty cells: dropping rows for a blank column changes rows out, and can be put back.
+const rowsOutValue = () => p.locator('.stat', { hasText: 'Rows out' }).locator('.stat-value').innerText();
+const beforeDrop = await rowsOutValue();
+await p.getByRole('combobox', { name: 'Empty cells in Notes' }).selectOption('drop');
+await p.waitForTimeout(500);
+if ((await rowsOutValue()) === beforeDrop) throw new Error('dropping rows for an empty Notes cell changed nothing');
+if (!(await p.getByRole('button', { name: /download summary/i }).isVisible())) throw new Error('results vanished after the empty cell choice');
+await p.getByRole('combobox', { name: 'Empty cells in Notes' }).selectOption('keep');
+await p.waitForTimeout(500);
+if ((await rowsOutValue()) !== beforeDrop) throw new Error('putting the empty cells back did not restore rows out');
+
+// Splitting a column adds columns, and Reset puts them back.
+await p.getByRole('combobox', { name: 'Column to split' }).selectOption('Customer');
+await p.getByRole('combobox', { name: 'Separator to split on' }).selectOption('space');
+await p.waitForTimeout(500);
+if (!(await p.getByRole('columnheader', { name: 'Customer 1' }).count())) throw new Error('splitting Customer added no columns');
+await p.screenshot({ path: `${out}/5-panels.png`, fullPage: true });
+await p.getByRole('button', { name: /reset columns/i }).click();
+await p.waitForTimeout(400);
+if (await p.getByRole('columnheader', { name: 'Customer 1' }).count()) throw new Error('reset columns left the split columns behind');
+
 const [csv] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download cleaned csv/i }).click()]);
 await csv.saveAs(`${out}/cleaned.csv`);
 

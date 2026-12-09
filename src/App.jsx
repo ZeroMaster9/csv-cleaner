@@ -5,10 +5,13 @@ import Stats from './components/Stats.jsx';
 import QualityReport from './components/QualityReport.jsx';
 import Profile from './components/Profile.jsx';
 import Preview from './components/Preview.jsx';
+import MissingPanel from './components/MissingPanel.jsx';
+import ColumnsPanel from './components/ColumnsPanel.jsx';
 import { detectDelimiter, detectHeaderRow, parseCsv, toCsv } from './lib/csv.js';
 import { DEFAULT_OPTIONS, cleanTable } from './lib/clean.js';
 import { profileTable } from './lib/profile.js';
 import { summaryText } from './lib/report.js';
+import { MERGE_SEPARATORS, SPLIT_SEPARATORS, mergeColumns, separatorValue, splitColumn } from './lib/structure.js';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const READ_MS = 2000;
@@ -28,23 +31,64 @@ function summaryName(fileName) {
   return `${fileName.replace(/\.(csv|txt)$/i, '')}-summary.txt`;
 }
 
-function buildResult(text, dedupeKey) {
+const EMPTY_SPLIT = { column: '', separator: 'comma', custom: '' };
+const EMPTY_MERGE = { first: '', second: '', separator: 'space', custom: '' };
+
+function buildResult(text, { dedupeKey = '', missing = {}, split = EMPTY_SPLIT, merge = EMPTY_MERGE } = {}) {
   const delimiter = detectDelimiter(text);
   const parsed = parseCsv(text, delimiter);
   if (!parsed.rows.length) throw new Error('No rows found in that file.');
   const hasHeader = detectHeaderRow(parsed.rows);
-  return cleanTable(parsed.rows, {
+  const cleaned = cleanTable(parsed.rows, {
     hasHeader,
-    options: DEFAULT_OPTIONS,
+    options: { ...DEFAULT_OPTIONS, missing },
     delimiter,
     hadBom: parsed.hadBom,
     dedupeKey: dedupeKey ? [dedupeKey] : []
   });
+
+  let { header, rows, entries } = cleaned;
+  const structure = [];
+
+  const splitSeparator = separatorValue(SPLIT_SEPARATORS, split.separator, split.custom);
+  if (split.column && splitSeparator) {
+    const splitDone = splitColumn(header, rows, { column: split.column, separator: splitSeparator });
+    if (splitDone && splitDone.width > 1) {
+      header = splitDone.header;
+      rows = splitDone.rows;
+      entries = null;
+      structure.push({
+        id: 'split',
+        label: `Split ${split.column} into ${splitDone.width} columns`,
+        detail: splitDone.labels.join(', ')
+      });
+    }
+  }
+
+  const mergeSeparator = separatorValue(MERGE_SEPARATORS, merge.separator, merge.custom);
+  if (merge.first && merge.second && merge.first !== merge.second) {
+    const merged = mergeColumns(header, rows, { first: merge.first, second: merge.second, separator: mergeSeparator });
+    if (merged) {
+      header = merged.header;
+      rows = merged.rows;
+      entries = null;
+      structure.push({
+        id: 'merge',
+        label: `Added ${merged.label}`,
+        detail: `${merge.first} joined with ${merge.second}`
+      });
+    }
+  }
+
+  return { ...cleaned, header, rows, entries, structure };
 }
 
 export default function App() {
   const [input, setInput] = useState(null);
   const [dedupeKey, setDedupeKey] = useState('');
+  const [missing, setMissing] = useState({});
+  const [split, setSplit] = useState(EMPTY_SPLIT);
+  const [merge, setMerge] = useState(EMPTY_MERGE);
   const [problem, setProblem] = useState('');
   const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -60,14 +104,29 @@ export default function App() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  const outcome = useMemo(() => {
+  // The panels list columns from the file as cleaned, before any of the choices
+  // below are applied, so a column does not vanish from the list under the cursor.
+  const base = useMemo(() => {
     if (!input) return null;
     try {
-      return { result: buildResult(input.text, dedupeKey) };
+      return { result: buildResult(input.text, { dedupeKey }) };
     } catch (error) {
       return { error: error.message };
     }
   }, [input, dedupeKey]);
+
+  const outcome = useMemo(() => {
+    if (!input) return null;
+    try {
+      return { result: buildResult(input.text, { dedupeKey, missing, split, merge }) };
+    } catch (error) {
+      return { error: error.message };
+    }
+  }, [input, dedupeKey, missing, split, merge]);
+
+  const controlColumns = (base && base.result ? base.result.header : null) || (outcome && outcome.result ? outcome.result.header : []);
+  const missingColumns =
+    base && base.result ? base.result.report.columns.filter((column) => column.missingAfter > 0) : [];
 
   const result = outcome && outcome.result;
   const profile = useMemo(
@@ -86,6 +145,9 @@ export default function App() {
       setProblem('');
       setInput(null);
       setDedupeKey('');
+      setMissing({});
+      setSplit(EMPTY_SPLIT);
+      setMerge(EMPTY_MERGE);
       setTab('report');
       setStageName(name);
       setStage('reading');
@@ -162,7 +224,7 @@ export default function App() {
 
   const downloadSummary = () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile);
+    const text = summaryText(result.report, input.name, profile, result.structure);
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -176,7 +238,7 @@ export default function App() {
 
   const copySummary = async () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile);
+    const text = summaryText(result.report, input.name, profile, result.structure);
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -293,7 +355,7 @@ export default function App() {
               <label htmlFor="dedupe-key">Drop rows repeating one column</label>
               <select id="dedupe-key" value={dedupeKey} onChange={(event) => setDedupeKey(event.target.value)}>
                 <option value="">Off, exact rows only</option>
-                {result.header.map((name) => (
+                {controlColumns.map((name) => (
                   <option key={name} value={name}>
                     {name}
                   </option>
@@ -304,6 +366,22 @@ export default function App() {
                   ? `${result.report.duplicatesByKey.removed} rows removed on ${dedupeKey}, first one kept`
                   : 'Keeps the first row of each set of identical rows'}
               </span>
+            </div>
+
+            <div className="panels">
+              <MissingPanel
+                columns={missingColumns}
+                policies={missing}
+                onChange={(name, policy) => setMissing((current) => ({ ...current, [name]: policy }))}
+              />
+              <ColumnsPanel
+                header={controlColumns}
+                split={split}
+                merge={merge}
+                onSplit={setSplit}
+                onMerge={setMerge}
+                applied={result.structure}
+              />
             </div>
 
             <Stats report={result.report} />
@@ -328,7 +406,7 @@ export default function App() {
 
             {tab === 'report' && <QualityReport report={result.report} />}
             {tab === 'profile' && profile && <Profile profile={profile} report={result.report} />}
-            {tab === 'preview' && <Preview header={result.header} entries={result.entries} />}
+            {tab === 'preview' && <Preview header={result.header} entries={result.entries} rows={result.rows} />}
           </>
         )}
 
@@ -346,13 +424,14 @@ export default function App() {
               <h3>Cleans what is certain</h3>
               <p>
                 Trims spaces, drops duplicate rows, writes dates as YYYY-MM-DD, turns &ldquo;EGP 1,299.00&rdquo;
-                into 1299, and blanks placeholders such as N/A, null or a lone dash.
+                into 1299, writes values that differ only by case one way, and blanks placeholders such as N/A, null or a
+                lone dash.
               </p>
             </div>
             <div className="how-card">
               <h3>Flags what is not</h3>
               <p>
-                A date that could be 5 April or 4 May, a value like 1.234, text sitting in a column of numbers:
+                A date that could be 5 April or 4 May, a short form that could mean two things, text sitting in a column of numbers:
                 left exactly as they are and listed, with the reason, so you decide.
               </p>
             </div>

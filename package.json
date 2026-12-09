@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/numbers.mjs && node tests/e2e.mjs",
-    "test:unit": "node tests/numbers.mjs"
+    "test": "node tests/numbers.mjs && node tests/features.mjs && node tests/e2e.mjs",
+    "test:unit": "node tests/numbers.mjs && node tests/features.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

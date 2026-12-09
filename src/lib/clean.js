@@ -13,10 +13,134 @@ export const DEFAULT_OPTIONS = {
   trimWhitespace: true,
   normaliseText: true,
   blankPlaceholders: true,
+  standardiseCase: true,
+  mapCategories: true,
   normaliseDates: true,
   normaliseNumbers: true,
-  dropDuplicates: true
+  dropDuplicates: true,
+  // Per column choices for empty cells: { 'Column name': { action: 'keep'|'drop'|'fill', value } }
+  missing: {}
 };
+
+// Values that differ only by case are the same value. The spelling used most
+// often wins, and a tie goes to the one that appears first in the file.
+function buildCaseMap(values) {
+  const groups = new Map();
+  values.forEach((raw, position) => {
+    const value = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+    if (!value || !/[A-Za-z]/.test(value)) return;
+    const folded = value.toLowerCase();
+    if (!groups.has(folded)) groups.set(folded, new Map());
+    const variants = groups.get(folded);
+    const seen = variants.get(value);
+    if (seen) seen.count += 1;
+    else variants.set(value, { count: 1, first: position });
+  });
+  const map = new Map();
+  for (const variants of groups.values()) {
+    if (variants.size < 2) continue;
+    const ranked = [...variants.entries()].sort((a, b) => b[1].count - a[1].count || a[1].first - b[1].first);
+    const canonical = ranked[0][0];
+    for (const [value, info] of ranked.slice(1)) {
+      map.set(value, { canonical, count: info.count });
+    }
+  }
+  return map;
+}
+
+function caseVariantReport(header, maps) {
+  const out = [];
+  maps.forEach((map, c) => {
+    if (!map.size) return;
+    const byCanonical = new Map();
+    for (const [value, info] of map) {
+      if (!byCanonical.has(info.canonical)) byCanonical.set(info.canonical, []);
+      byCanonical.get(info.canonical).push({ value, count: info.count });
+    }
+    for (const [canonical, variants] of byCanonical) {
+      out.push({
+        column: header[c],
+        canonical,
+        variants,
+        merged: variants.reduce((total, variant) => total + variant.count, 0)
+      });
+    }
+  });
+  return out;
+}
+
+// A column that repeats a handful of values behaves like categories, and there a
+// one or two letter value that starts exactly one longer value is that value:
+// M next to Male, Y next to Yes. Anything that could mean two things is left
+// alone and flagged instead of guessed.
+function buildCategoryMap(values) {
+  const counts = new Map();
+  values.forEach((raw, position) => {
+    const value = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+    if (!value || !/[A-Za-z]/.test(value)) return;
+    const seen = counts.get(value);
+    if (seen) seen.count += 1;
+    else counts.set(value, { count: 1, first: position });
+  });
+  const map = new Map();
+  const ambiguous = [];
+  const distinct = [...counts.keys()];
+  const filled = [...counts.values()].reduce((sum, info) => sum + info.count, 0);
+  if (distinct.length < 2 || distinct.length > 30 || (filled >= 20 && distinct.length > filled / 2)) {
+    return { map, ambiguous };
+  }
+  for (const short of distinct) {
+    if (short.length > 2) continue;
+    const candidates = distinct.filter(
+      (other) => other.length >= 3 && other.toLowerCase().startsWith(short.toLowerCase())
+    );
+    if (candidates.length === 1) map.set(short, { to: candidates[0], count: counts.get(short).count });
+    else if (candidates.length > 1) {
+      ambiguous.push({ value: short, options: candidates, first: counts.get(short).first });
+    }
+  }
+  return { map, ambiguous };
+}
+
+// Empty cells are the one thing the cleaner cannot decide alone, so the choice
+// comes from the user per column: keep them, drop the row, or fill with a value.
+function applyMissingPolicies(header, entries, policies) {
+  const active = policies
+    .map(([column, policy]) => ({ column, policy, index: header.indexOf(column) }))
+    .filter((item) => item.index >= 0 && item.policy && item.policy.action && item.policy.action !== 'keep');
+  const actions = [];
+  if (!active.length) return { entries, actions, filled: 0 };
+  const kept = [];
+  const counts = new Map(active.map((item) => [item.column, { drop: 0, fill: 0 }]));
+  let filled = 0;
+  for (const entry of entries) {
+    let drop = false;
+    for (const { column, policy, index } of active) {
+      if (entry.cells[index] !== '') continue;
+      if (policy.action === 'drop') {
+        counts.get(column).drop += 1;
+        drop = true;
+      } else if (policy.action === 'fill') {
+        const fill = String(policy.value == null ? '' : policy.value);
+        if (!fill) continue;
+        entry.cells[index] = fill;
+        counts.get(column).fill += 1;
+        filled += 1;
+      }
+    }
+    if (!drop) kept.push(entry);
+  }
+  for (const { column, policy } of active) {
+    const counted = counts.get(column);
+    if (policy.action === 'drop' && counted.drop) {
+      actions.push({ column, action: 'drop', count: counted.drop });
+    }
+    if (policy.action === 'fill' && counted.fill) {
+      actions.push({ column, action: 'fill', count: counted.fill, value: String(policy.value) });
+    }
+  }
+  return { entries: kept, actions, filled };
+}
 
 export const CELL_STEPS = [
   {
@@ -43,6 +167,28 @@ export const CELL_STEPS = [
     why: 'placeholder such as N/A, null or a lone dash',
     enabled: (options) => options.blankPlaceholders,
     run: (value) => (PLACEHOLDERS.has(value.toLowerCase()) ? { value: '' } : { value })
+  },
+  {
+    id: 'case',
+    label: 'Standardised value case',
+    why: 'the same value written in another case',
+    enabled: (options) => options.standardiseCase,
+    run: (value, context) => {
+      const match = context.caseMap && context.caseMap.get(value);
+      if (!match) return { value };
+      return { value: match.canonical, why: `same value as ${match.canonical}` };
+    }
+  },
+  {
+    id: 'category',
+    label: 'Mapped short category forms',
+    why: 'a short form of a value already in that column',
+    enabled: (options) => options.mapCategories,
+    run: (value, context) => {
+      const match = context.categoryMap && context.categoryMap.get(value);
+      if (!match) return { value };
+      return { value: match.to, why: `short form of ${match.to}` };
+    }
   },
   {
     id: 'date',
@@ -135,6 +281,10 @@ export function cleanTable(
     changes: Object.fromEntries(CELL_STEPS.map((step) => [step.id, 0])),
     numberFixes: Object.fromEntries(Object.keys(NUMBER_FIX_LABELS).map((key) => [key, 0])),
     fixes: [],
+    caseVariants: [],
+    categoryMaps: [],
+    categoryAmbiguous: [],
+    missingActions: [],
     steps: steps.map((step) => ({ id: step.id, label: step.label })),
     ragged: [],
     delimiter,
@@ -196,6 +346,47 @@ export function cleanTable(
   const entries = [];
   let cellsChanged = 0;
 
+  // Case variants and short category forms are column decisions, so they are
+  // worked out once per column before any cell is touched.
+  const caseMaps = header.map(() => new Map());
+  const categoryMaps = header.map(() => new Map());
+  const categoryAmbiguous = [];
+  header.forEach((name, c) => {
+    const values = dataRows.map((row) => (row[c] == null ? '' : row[c]));
+    if (options.standardiseCase) caseMaps[c] = buildCaseMap(values);
+    if (options.mapCategories) {
+      // Categories are read after the case step, so the map is built on the
+      // spellings the column will actually hold by then.
+      const asCleaned = values.map((raw) => {
+        const value = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+        const match = caseMaps[c].get(value);
+        return match ? match.canonical : value;
+      });
+      const built = buildCategoryMap(asCleaned);
+      categoryMaps[c] = built.map;
+      for (const item of built.ambiguous) categoryAmbiguous.push({ ...item, column: name });
+    }
+  });
+  report.caseVariants = caseVariantReport(header, caseMaps);
+  categoryMaps.forEach((map, c) => {
+    for (const [from, info] of map) {
+      report.categoryMaps.push({ column: header[c], from, to: info.to, count: info.count });
+    }
+  });
+  report.categoryAmbiguous = categoryAmbiguous.map((item) => ({
+    column: item.column,
+    value: item.value,
+    options: item.options
+  }));
+  for (const item of categoryAmbiguous) {
+    flags.push({
+      row: hasHeader ? item.first + 2 : item.first + 1,
+      column: item.column,
+      value: item.value,
+      reason: `could stand for ${item.options.join(' or ')}, left as it is`
+    });
+  }
+
   dataRows.forEach((row, rowIndex) => {
     const fileRow = rowIndex + (hasHeader ? 2 : 1);
     const padded = Array.from({ length: width }, (_, c) => String(row[c] == null ? '' : row[c]));
@@ -209,7 +400,7 @@ export function cleanTable(
       typesBefore[c][beforeType] = (typesBefore[c][beforeType] || 0) + 1;
       if (beforeType === 'empty') stat.missingBefore += 1;
 
-      const result = cleanCell(raw, { hint: hints[c], steps });
+      const result = cleanCell(raw, { hint: hints[c], steps, caseMap: caseMaps[c], categoryMap: categoryMaps[c] });
       if (result.changed) {
         cellsChanged += 1;
         stat.changed += 1;
@@ -308,6 +499,19 @@ export function cleanTable(
     }
     report.duplicatesByKey = { columns: keyIndexes.map((index) => header[index]), removed: before - filtered.length };
     kept = filtered;
+  }
+
+  const policyEntries = Object.entries(options.missing || {});
+  const appliedMissing = applyMissingPolicies(header, kept, policyEntries);
+  if (appliedMissing.actions.length) {
+    kept = appliedMissing.entries;
+    report.missingActions = appliedMissing.actions;
+    cellsChanged += appliedMissing.filled;
+    // The row set changed, so the per column missing counts have to be recounted.
+    stats.forEach((stat, c) => {
+      stat.rows = kept.length;
+      stat.missingAfter = kept.reduce((total, entry) => total + (entry.cells[c] === '' ? 1 : 0), 0);
+    });
   }
 
   report.rowsIn = dataRows.length;

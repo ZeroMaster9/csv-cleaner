@@ -1,8 +1,12 @@
 import { useState } from 'react';
 
-export default function Preview({ header, entries }) {
+export default function Preview({ header, entries, rows }) {
   const [view, setView] = useState('after');
-  const rows = entries.slice(0, 10);
+  // Splitting or merging columns happens after cleaning, so there is no single
+  // "before" cell to compare those columns with. Then the table shows the result.
+  const plain = !entries;
+  const count = plain ? (rows ? rows.length : 0) : entries.length;
+  const shown = plain ? (rows || []).slice(0, 10) : entries.slice(0, 10);
 
   return (
     <section className="card">
@@ -10,29 +14,34 @@ export default function Preview({ header, entries }) {
         <div>
           <h2>Preview</h2>
           <p className="muted small">
-            First {rows.length} of {entries.length} rows. Highlighted cells are the ones cleaning changed.
+            First {shown.length} of {count} rows.{' '}
+            {plain
+              ? 'These are the cleaned values after the column changes below.'
+              : 'Highlighted cells are the ones cleaning changed.'}
           </p>
         </div>
-        <div className="segmented" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'before'}
-            className={view === 'before' ? 'active' : ''}
-            onClick={() => setView('before')}
-          >
-            Before
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={view === 'after'}
-            className={view === 'after' ? 'active' : ''}
-            onClick={() => setView('after')}
-          >
-            After
-          </button>
-        </div>
+        {!plain && (
+          <div className="segmented" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'before'}
+              className={view === 'before' ? 'active' : ''}
+              onClick={() => setView('before')}
+            >
+              Before
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'after'}
+              className={view === 'after' ? 'active' : ''}
+              onClick={() => setView('after')}
+            >
+              After
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="table-wrap tall">
@@ -46,24 +55,28 @@ export default function Preview({ header, entries }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((entry) => (
-              <tr key={entry.fileRow}>
-                <td className="rownum">{entry.fileRow}</td>
-                {header.map((name, index) => {
-                  const value = view === 'after' ? entry.cells[index] : entry.raw[index];
-                  const changed = view === 'after' && entry.cells[index] !== entry.raw[index];
-                  return (
-                    <td
-                      key={name}
-                      className={`${changed ? 'changed' : ''} ${value === '' ? 'blank-cell' : ''}`}
-                      title={view === 'after' ? `was: ${entry.raw[index] || '(blank)'}` : undefined}
-                    >
-                      {value === '' ? '·' : value}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+            {shown.map((row, index) => {
+              const cells = plain ? row : view === 'after' ? row.cells : row.raw;
+              const before = plain ? row : row.raw;
+              return (
+                <tr key={plain ? index : row.fileRow}>
+                  <td className="rownum">{plain ? index + 1 : row.fileRow}</td>
+                  {header.map((name, column) => {
+                    const value = cells[column] == null ? '' : cells[column];
+                    const changed = !plain && view === 'after' && cells[column] !== before[column];
+                    return (
+                      <td
+                        key={name}
+                        className={`${changed ? 'changed' : ''} ${value === '' ? 'blank-cell' : ''}`}
+                        title={changed ? `was: ${before[column] || '(blank)'}` : undefined}
+                      >
+                        {value === '' ? '·' : value}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

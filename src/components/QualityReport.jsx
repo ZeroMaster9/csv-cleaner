@@ -79,6 +79,16 @@ export default function QualityReport({ report }) {
                   <span>Rows repeating a key in {report.duplicatesByKey.columns.join(', ')} removed</span>
                 </li>
               )}
+              {report.missingActions.map((action) => (
+                <li key={`${action.column}-${action.action}`}>
+                  <span className="fix-count">{number(action.count)}</span>
+                  <span>
+                    {action.action === 'drop'
+                      ? `rows dropped for an empty ${action.column}`
+                      : `empty ${action.column} cells filled with "${action.value}"`}
+                  </span>
+                </li>
+              ))}
             </ul>
           )}
           {report.typeChanges.length > 0 && (
@@ -138,6 +148,30 @@ export default function QualityReport({ report }) {
           </table>
         </div>
       </section>
+
+      {(report.caseVariants.length > 0 || report.categoryMaps.length > 0) && (
+        <section className="card">
+          <h2>Values that were merged</h2>
+          <p className="muted small">
+            Values that only differed by case or by a short form were written one way. Every group is listed, so a
+            merge you disagree with is easy to spot.
+          </p>
+          <ul className="merge-list">
+            {report.caseVariants.map((item) => (
+              <li key={`${item.column}-${item.canonical}`}>
+                <strong>{item.column}</strong>: {number(item.merged)} cells written as <code>{item.canonical}</code>{' '}
+                instead of {item.variants.map((variant) => `${variant.value} (${variant.count})`).join(', ')}
+              </li>
+            ))}
+            {report.categoryMaps.map((item) => (
+              <li key={`${item.column}-${item.from}`}>
+                <strong>{item.column}</strong>: <code>{item.from}</code> read as <code>{item.to}</code>,{' '}
+                {number(item.count)} {item.count === 1 ? 'cell' : 'cells'}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {touched.length > 0 && (
         <section className="card">

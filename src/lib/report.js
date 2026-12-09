@@ -12,7 +12,7 @@ export function flagGroups(report) {
 const num = (value) => new Intl.NumberFormat('en-US').format(value);
 const cells = (count) => `${num(count)} ${count === 1 ? 'cell' : 'cells'}`;
 
-export function summaryText(report, fileName = 'file.csv', profile = null) {
+export function summaryText(report, fileName = 'file.csv', profile = null, structure = []) {
   const lines = [];
 
   lines.push(`${fileName} cleaned`);
@@ -37,6 +37,36 @@ export function summaryText(report, fileName = 'file.csv', profile = null) {
   if (fixed.length) {
     lines.push('What was fixed');
     for (const fix of fixed) lines.push(`- ${fix.label}: ${cells(fix.count)}`);
+    lines.push('');
+  }
+
+  if (report.caseVariants.length || report.categoryMaps.length) {
+    lines.push('Values merged');
+    for (const item of report.caseVariants) {
+      const variants = item.variants.map((variant) => `"${variant.value}" (${variant.count})`).join(', ');
+      lines.push(`- ${item.column}: ${cells(item.merged)} written as "${item.canonical}" instead of ${variants}`);
+    }
+    for (const item of report.categoryMaps) {
+      lines.push(`- ${item.column}: "${item.from}" read as "${item.to}", ${cells(item.count)}`);
+    }
+    lines.push('');
+  }
+
+  if (report.missingActions.length) {
+    lines.push('Empty cells');
+    for (const action of report.missingActions) {
+      lines.push(
+        action.action === 'drop'
+          ? `- ${num(action.count)} rows dropped for an empty ${action.column}`
+          : `- ${cells(action.count)} in ${action.column} filled with "${action.value}"`
+      );
+    }
+    lines.push('');
+  }
+
+  if (structure.length) {
+    lines.push('Columns changed after cleaning');
+    for (const item of structure) lines.push(`- ${item.label}${item.detail ? `: ${item.detail}` : ''}`);
     lines.push('');
   }
 

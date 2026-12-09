@@ -6,10 +6,15 @@ export default function Stats({ report }) {
     {
       label: 'Rows out',
       value: report.rowsOut,
-      note:
-        report.rowsIn > report.rowsOut
-          ? `${format(report.rowsIn - report.rowsOut)} duplicate ${report.rowsIn - report.rowsOut === 1 ? 'row' : 'rows'} removed`
-          : 'no duplicates found'
+      note: (() => {
+        const dropped = report.rowsIn - report.rowsOut;
+        if (!dropped) return 'no rows removed';
+        const duplicates = report.duplicates + report.duplicatesByKey.removed;
+        const empty = dropped - duplicates;
+        if (empty > 0 && duplicates > 0) return `${format(duplicates)} duplicates, ${format(empty)} empty rows removed`;
+        if (empty > 0) return `${format(empty)} rows with an empty cell removed`;
+        return `${format(duplicates)} duplicate ${duplicates === 1 ? 'row' : 'rows'} removed`;
+      })()
     },
     { label: 'Cells changed', value: report.cellsChanged },
     {

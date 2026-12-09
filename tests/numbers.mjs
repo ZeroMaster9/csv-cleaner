@@ -64,9 +64,11 @@ eq('0.625 is a decimal', text('0.625'), '0.625');
 eq('0,025 is a decimal comma', text('0,025'), '0.025');
 eq('0.025 reads as a decimal column value', classify('0.025'), 'decimal');
 
-// Genuinely ambiguous values are still refused.
-eq('1.234 is still left alone', text('1.234'), 'not a number (could be 1.234 or 1234)');
-eq('3.125 is still left alone', text('3.125'), 'not a number (could be 1.234 or 1234)');
+// One dot is a decimal point, so these read as decimals now.
+eq('1.234 reads as a decimal', text('1.234'), '1.234');
+eq('3.125 reads as a decimal', text('3.125'), '3.125');
+eq('1.234.567 is still thousands', text('1.234.567'), '1234567');
+eq('1,234 is still thousands', text('1,234'), '1234');
 eq('text is not a number', text('2 pcs'), 'not a number (unreadable)');
 
 // End to end through the cleaner.
@@ -83,7 +85,7 @@ const { report } = cleanTable(rows, { hasHeader: true });
 
 eq('only the decorated numbers were rewritten', report.changes.number, 2);
 eq('no ambiguity flag on 0.025', report.flags.filter((flag) => flag.value === '0.025').length, 0);
-eq('3.125 is flagged once, as ambiguous', report.flags.filter((flag) => flag.value === '3.125').length, 1);
+eq('3.125 is not flagged at all', report.flags.filter((flag) => flag.value === '3.125').length, 0);
 eq('text in a number column is still flagged', report.flags.filter((flag) => flag.value === '2 pcs').length, 1);
 eq('currency fix counted', report.numberFixes.currency, 1);
 eq('separators fix counted', report.numberFixes.separators, 1);

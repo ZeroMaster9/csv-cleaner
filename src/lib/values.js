@@ -133,11 +133,10 @@ export function parseNumber(raw) {
     } else return { ok: false };
   } else if (hasDot) {
     if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
-      const whole = s.slice(0, s.indexOf('.'));
-      if (onlyZeros(whole)) {
+      // One dot is a decimal point, whatever the digits after it: 1.234 and 3.125
+      // are decimals. Two or more dots can only be thousands separators.
+      if (s.split('.').length - 1 === 1) {
         normalised = s;
-      } else if (s.split('.').length - 1 === 1) {
-        return { ok: false, ambiguous: true, reason: 'could be 1.234 or 1234' };
       } else {
         normalised = s.replace(/\./g, '');
         fixes.separators = true;

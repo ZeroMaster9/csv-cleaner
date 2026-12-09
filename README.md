@@ -16,7 +16,11 @@ The file never leaves the browser. There is no upload, no server and no account.
   - rewrites numbers without currency symbols, thousands separators or brackets, keeping every digit after the decimal point (nothing is rounded)
   - drops trailing zeros after a decimal point, so `480.00` reads as `480`, and reports that separately from the currency cleanup
   - drops exact duplicate rows, or duplicates on one chosen column
-- Flags values it cannot settle (an impossible date, text in a number column, an ambiguous `1.234`). They are left as they were and listed.
+  - writes values that differ only by case one way, using the spelling the file uses most often, and lists every group it merged
+  - maps a one or two letter form onto its category when only one value in that column can be its full form (`M` next to `Male`), and flags it instead when two could (`A` next to `Active` and `Archived`)
+  - fills or drops rows with empty cells, column by column, counting what each choice touched
+- Splits a column into several on a separator you pick, or joins two columns into a new one, after cleaning.
+- Flags values it cannot settle (an impossible date, text in a number column, a short form that could mean two things). They are left as they were and listed.
   A leading zero settles the separator question: `0.025` and `0,025` are read as decimals, never as thousands groups, so they are not flagged.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
 - Profile: inferred types, distributions for numeric and date columns, value counts for text columns, missing-value patterns, outliers (flagged, never deleted) and a ranked list of issues.
