@@ -1,0 +1,416 @@
+﻿Order ID,Date,Customer,Product,Qty,Unit Price,Total,Payment Method,City,Notes
+ORD-1000,15/09/2026,-,Keyboard Cover,5,-,N/A,, AL REHAB,N/A
+ORD-1001,21/10/2026,Youssef A.,"Men's ""Classic"" Shirt",4,EGP 120,480.00,Visa,Cairo,
+ORD-1002,18/12/2026,Karim R.,Power Bank 10000mAh,4,1299,"5,196.00",Vodafone Cash,Mansoura,
+ORD-1003,06/10/2026,Karim R.,Keyboard Cover,1,$45.00,45.00,Cash on delivery,Giza,
+ORD-1004,08/10/2026,Karim R.,Desk Lamp,3,1299.00 EGP,"3,897.00",Vodafone Cash,Tanta,
+ORD-1005,07/09/2026,Salma K.,Phone Case,4,45.00,180.00,Cash on delivery,Al Rehab,
+ORD-1006,21/05/2026,Hassan M.,Keyboard Cover,1,"12,00",12.00,Mastercard,Alexandria,
+ORD-1007,25 Apr 2026,Karim T.,Phone Case,1,45.00,45.00,Vodafone Cash,Tanta,gift wrap
+ORD-1008,"Jul 4, 2026",Mona S.,Phone Case,4,45.00,180.00,Cash on delivery,Tanta,
+ORD-1009,2026-01-22,Salma K.,Laptop Stand,1,"EGP 1,299","1,299.00",InstaPay,Mansoura,
+ORD-1010,13/07/2026,Mona S.,Power Bank 10000mAh,2,750,"1,500.00",Mastercard,Alexandria,
+ORD-1011,03/05/2026,Nour E.,"USB-C Cable, 2m",4,$750.00,"3,000.00",Cash on delivery,Giza,
+ORD-1012,08/12/2026,Mona S.,"USB-C Cable, 2m",1,1299.00 EGP,"1,299.00",InstaPay,Giza,
+ORD-1013,22/09/2026,Salma K.,Desk Lamp,5,99.50,,Visa,Al Rehab,
+ORD-1014,21/07/2026,Mona S.,Notebook A5,4,"99,50",398.00,Cash on delivery,Alexandria,gift wrap
+ORD-1015,28/10/2026,Omar H.,"USB-C Cable, 2m",2,99.50,199.00,InstaPay,Tanta,
+ORD-1016,20/11/2026,Rania B.,"Men's ""Classic"" Shirt",1,99.50,99.50,Visa,Al Rehab,
+ORD-1017,09 Jan 2026,Rania B.,Bluetooth Speaker,3,"EGP 1,299","3,897.00",Cash on delivery, Cairo,
+ORD-1018,"Apr 3, 2026",Rania B.,Laptop Stand,1,250,249.75,Mastercard,Alexandria,
+ORD-1019,2026-08-20,Youssef A.,Power Bank 10000mAh,4,$750.00,"3,000.00",Vodafone Cash,Giza,"call before delivery, second floor"
+ORD-1020,28/07/2026,Youssef A.,Wireless Mouse,3,99.50 EGP,298.50,Vodafone Cash,Giza,
+ORD-1021,24/04/2026,Youssef A.,Keyboard Cover,2,12.00,24.00,InstaPay,Al Rehab,gift wrap
+ORD-1022,20/02/2026,Hassan M.,"USB-C Cable, 2m",1,"45,00",45.00,Cash on delivery,New Cairo,
+ORD-1023,09/04/2026,Hassan  M.,Phone Case,4,750.00,"3,000.00",Vodafone Cash,Al Rehab,
+ORD-1024,10/09/2026,Youssef A.,"Men's ""Classic"" Shirt",2,99.50,199.00,InstaPay,New Cairo,
+ORD-1025,21/10/2026,Rania B.,"Men's ""Classic"" Shirt",3,EGP 100,298.50,Visa,Mansoura,
+ORD-1026,01/02/2026,Omar H.,Notebook A5,4,100,,Cash on delivery,Cairo,
+ORD-1027,06 May 2026,Nour E.,Keyboard Cover,5,$99.50,497.50,Cash on delivery,Alexandria,
+ORD-1028,"Aug 5, 2026",Nour E.,Keyboard Cover,5,99.50 EGP,497.50,Vodafone Cash,Cairo,gift wrap
+ORD-1029,2026-08-01,Nour E.,Phone Case,1,45.00,45.00,,Mansoura,
+ORD-1030,03/08/2026,Mona S.,Phone Case,3,"99,50",298.50,Cash on delivery,Cairo,
+ORD-1031,15/09/2026,Nour E. ,"USB-C Cable, 2m",2,750.00,"1,500.00",Mastercard,Alexandria,
+ORD-1032,03/11/2026,Dina F.,"Men's ""Classic"" Shirt",4,750.00,"3,000.00",Cash on delivery,Tanta,
+ORD-1033,16/10/2026,Karim R.,Power Bank 10000mAh,4,"EGP 1,299","5,196.00",Vodafone Cash,Cairo,N/A
+ORD-1034,20/02/2026,Mona S.,"Men's ""Classic"" Shirt",1,120,120.00,InstaPay, Mansoura,
+ORD-1035,11/07/2026,Rania B.,Desk Lamp,4,$1299.00,"5,196.00",Vodafone Cash,Cairo,gift wrap
+ORD-1036,17/09/2026,Karim R.,Phone Case,5,45.00 EGP,225.00,InstaPay,Cairo,
+ORD-1037,08 Dec 2026,Mona S.,Desk Lamp,5,12.00,60.00,InstaPay,Alexandria,
+ORD-1038,"Jun 1, 2026",Omar H.,Wireless Mouse,5,"99,50",497.50,Vodafone Cash,Giza,"call before delivery, second floor"
+ORD-1039,2026-06-25,Dina F.,Desk Lamp,2,120.00,,InstaPay,Mansoura,
+ORD-1040,09/04/2026,Hassan M.,Laptop Stand,2,"1,299.00","2,598.00",Visa,New Cairo,
+ORD-1041,11/04/2026,Youssef A.,Wireless Mouse,4,EGP 120,N/A,Cash on delivery,Mansoura,
+ORD-1042,03/05/2026,Youssef A.,"Men's ""Classic"" Shirt",4,1299,"5,196.00",Mastercard,Giza,"customer asked for a late delivery
+ring the bell twice"
+ORD-1043,27/07/2026,Hassan M.,Keyboard Cover,4,$12.00,48.00,Mastercard,Mansoura,
+ORD-1044,27/10/2026,Dina F.,Bluetooth Speaker,1,750.00 EGP,750.00,Cash on delivery,Alexandria,
+ORD-1045,28/10/2026,Karim R.,Phone Case,5,120.00,600.00,Mastercard,Mansoura,
+ORD-1046,26/10/2026,Karim  R.,Wireless Mouse,4,"1.299,00","5,196.00",Visa,Cairo,
+ORD-1047,25 May 2026,Salma K.,Wireless Mouse,1,12.00,12.00,Cash on delivery,Al Rehab,
+ORD-1048,"Nov 4, 2026",Karim T.,Bluetooth Speaker,1,12.00,12.00,Visa,Giza,
+ORD-1049,2026-08-27,Omar H.,Wireless Mouse,1,EGP 750,750.00,InstaPay,New Cairo,gift wrap
+ORD-1050,23/01/2026,Youssef A.,Laptop Stand,3,750,"2,250.00",Mastercard,New Cairo,
+ORD-1051,23/09/2026,Karim T.,Power Bank 10000mAh,2,$1299.00,"2,598.00",Visa, Cairo,
+ORD-1052,14/12/2026,Hassan M.,Wireless Mouse,4,1299.00 EGP,,Visa,Mansoura,
+ORD-1053,01/07/2026,Karim T.,Power Bank 10000mAh,5,750.00,"3,750.00",Mastercard,AL REHAB,
+ORD-1054,11/11/2026,Salma K.,"Men's ""Classic"" Shirt",1,"99,50",99.50,Visa,Al Rehab,
+ORD-1055,03/05/2026,Karim T.,Bluetooth Speaker,3,12.00,36.00,Cash on delivery,Alexandria,
+ORD-1056,17/02/2026,Karim R.,Desk Lamp,3,249.75,749.25,InstaPay,Tanta,gift wrap
+ORD-1057,09 Aug 2026,Karim R.,Laptop Stand,1,"EGP 1,299","1,299.00",Cash on delivery,Giza,"call before delivery, second floor"
+ORD-1058,"Jun 18, 2026",Youssef A.,Desk Lamp,2,250,499.50,,Tanta,
+ORD-1059,2026-12-22,Dina F.,Desk Lamp,5,$12.00,60.00,Cash on delivery,Tanta,
+ORD-1060,31/02/2026,Karim T.,Keyboard Cover,3,750.00 EGP,"2,250.00",Vodafone Cash,Mansoura,
+ORD-1061,06/09/2026,Karim T.,Keyboard Cover,2 pcs,120.00,360.00,InstaPay,Tanta,
+ORD-1062,28/10/2026,Salma K. ,Phone Case,2,"249,75",499.50,Vodafone Cash,Alexandria,
+ORD-1063,19/08/2026,Salma K.,Notebook A5,5,45.00,225.00,Vodafone Cash,Cairo,gift wrap
+ORD-1064,20/07/2026,Karim R.,Keyboard Cover,1,249.75,249.75,InstaPay,New Cairo,
+ORD-1065,26/10/2026,Mona S.,Desk Lamp,1,EGP 12,,Visa,Cairo,
+ORD-1066,18/08/2026,Hassan M.,Notebook A5,3,100,298.50,InstaPay,Al Rehab,N/A
+ORD-1067,05 Jun 2026,Hassan M.,Desk Lamp,5,$120.00,600.00,Cash on delivery,Giza,
+ORD-1068,"Oct 14, 2026",Karim R.,Phone Case,2,12.00 EGP,24.00,Cash on delivery, Cairo,
+ORD-1069,2026-03-07,Salma  K.,"USB-C Cable, 2m",3,120.00,360.00,Mastercard,Giza,
+ORD-1070,20/08/2026,Mona S.,Desk Lamp,5,"45,00",225.00,Vodafone Cash,New Cairo,gift wrap
+ORD-1071,09/12/2026,Salma K.,Keyboard Cover,4,45.00,180.00,InstaPay,Mansoura,
+ORD-1072,14/09/2026,Rania B.,Wireless Mouse,5,99.50,497.50,Vodafone Cash,Mansoura,
+ORD-1073,07/09/2026,Salma K.,Keyboard Cover,5,EGP 250,"1,248.75",Visa,Giza,
+ORD-1074,24/11/2026,Nour E.,Wireless Mouse,3,250,749.25,Mastercard,Giza,
+ORD-1075,07/04/2026,Mona S.,Wireless Mouse,2,$99.50,199.00,Cash on delivery,Alexandria,
+ORD-1076,13/02/2026,Hassan M.,Notebook A5,5,750.00 EGP,"3,750.00",Visa,Giza,"call before delivery, second floor"
+ORD-1077,13 Nov 2026,Karim R.,"Men's ""Classic"" Shirt",2,1.234,499.50,Mastercard,Tanta,gift wrap
+ORD-1078,"Feb 12, 2026",Karim T.,Bluetooth Speaker,5,"12,00",,Visa,Tanta,
+ORD-1079,2026-08-03,Mona S.,"USB-C Cable, 2m",1,750.00,750.00,Vodafone Cash,New Cairo,
+ORD-1080,17/10/2026,Dina F.,Wireless Mouse,2,99.50,199.00,Cash on delivery,Giza,
+ORD-1081,06/03/2026,Omar H.,"Men's ""Classic"" Shirt",5,EGP 45,225.00,Visa,Mansoura,
+ORD-1082,15/02/2026,Mona S.,Bluetooth Speaker,4,1299,N/A,InstaPay,New Cairo,
+ORD-1083,12/07/2026,Salma K.,Power Bank 10000mAh,3,$45.00,135.00,Cash on delivery,Tanta,
+ORD-1084,07/03/2026,Hassan M.,Desk Lamp,3,12.00 EGP,36.00,Mastercard,Al Rehab,gift wrap
+ORD-1085,07/10/2026,Youssef A.,"Men's ""Classic"" Shirt",5,750.00,"3,750.00",Cash on delivery, Alexandria,
+ORD-1086,03/12/2026,Hassan M.,Power Bank 10000mAh,5,"99,50",497.50,Vodafone Cash,New Cairo,
+ORD-1087,11 May 2026,Omar H.,"Men's ""Classic"" Shirt",2,750.00,"1,500.00",,Giza,
+ORD-1088,"Sep 11, 2026",Nour E.,Notebook A5,2,"1,299.00","2,598.00",Visa,Mansoura,
+ORD-1089,2026-02-06,Nour E.,Phone Case,4,-,180.00,Mastercard,Mansoura,
+ORD-1090,20/01/2026,Salma K.,Phone Case,3,120,360.00,Visa,Mansoura,
+ORD-1091,13/10/2026,Youssef A.,Keyboard Cover,1,$1299.00,,Vodafone Cash,Al Rehab,gift wrap
+ORD-1092,21/04/2026,Mona  S.,Notebook A5,5,45.00 EGP,225.00,Cash on delivery,New Cairo,
+ORD-1093,04/12/2026,Salma K. ,Phone Case,4,1 299.00,"5,196.00",Vodafone Cash,Cairo,
+ORD-1094,25/04/2026,Hassan M.,"USB-C Cable, 2m",1,"120,00",120.00,Mastercard,Alexandria,
+ORD-1095,11/09/2026,Karim T.,Keyboard Cover,4,249.75,999.00,Vodafone Cash,Tanta,"call before delivery, second floor"
+ORD-1096,04/11/2026,Dina F.,"Men's ""Classic"" Shirt",5,249.75,"1,248.75",Cash on delivery,Al Rehab,
+ORD-1097,06 Jul 2026,N/A,Desk Lamp,5,EGP 250,"1,248.75",Vodafone Cash,Cairo,
+ORD-1098,"Aug 14, 2026",Hassan M.,Phone Case,5,1299,"6,495.00",Vodafone Cash,Alexandria,gift wrap
+ORD-1099,2026-09-12,Omar H.,Desk Lamp,3,$249.75,749.25,Mastercard,Mansoura,N/A
+ORD-1100,23/12/2026,Omar H.,"USB-C Cable, 2m",1,750.00 EGP,750.00,Visa,New Cairo,
+ORD-1101,02/11/2026,Youssef A.,Notebook A5,4,45.00,180.00,Mastercard,Mansoura
+ORD-1102,13/01/2026,Rania B.,Bluetooth Speaker,1,"750,00",750.00,Visa, Al Rehab,
+ORD-1103,24/08/2026,Omar H.,Laptop Stand,1,249.75,249.75,Cash on delivery,Tanta,
+ORD-1104,24/08/2026,Youssef A.,Laptop Stand,5,12.00,,Cash on delivery,Cairo,
+ORD-1105,20/07/2026,Dina F.,"Men's ""Classic"" Shirt",2,EGP 750,"1,500.00",Cash on delivery,Alexandria,gift wrap
+ORD-1106,17/03/2026,Mona S.,Bluetooth Speaker,4,100,398.00,InstaPay,AL REHAB,
+ORD-1107,20 May 2026,Rania B.,Notebook A5,3,$750.00,"2,250.00",Vodafone Cash,Tanta,
+ORD-1108,"May 5, 2026",Youssef A.,Laptop Stand,4,45.00 EGP,180.00,Vodafone Cash,Alexandria,
+ORD-1109,2026-09-26,Rania B.,Bluetooth Speaker,3,120.00,360.00,Vodafone Cash,Mansoura,
+ORD-1110,24/10/2026,Rania B.,Laptop Stand,3,"750,00","2,250.00",Visa,Giza,
+ORD-1111,08/09/2026,Salma K.,"USB-C Cable, 2m",1,45.00,45.00,Mastercard,Alexandria,
+ORD-1112,14/01/2026,Rania B.,"USB-C Cable, 2m",1,99.50,99.50,Vodafone Cash,Alexandria,gift wrap
+ORD-1113,03/02/2026,Youssef A.,Keyboard Cover,2,EGP 12,24.00,Mastercard,Al Rehab,
+ORD-1114,16/06/2026,Salma K.,Bluetooth Speaker,3,1299,"3,897.00",Visa,Tanta,"call before delivery, second floor"
+ORD-1115,28/02/2026,Mona  S.,Desk Lamp,5,$750.00,"3,750.00",Visa,Al Rehab,
+ORD-1116,14/12/2026,Omar H.,Notebook A5,2,120.00 EGP,240.00,,Mansoura,
+ORD-1117,27 Oct 2026,Nour E.,Phone Case,5,750.00,,Visa,Al Rehab,
+ORD-1118,"Jun 21, 2026",Rania B.,"Men's ""Classic"" Shirt",4,"120,00",480.00,Cash on delivery,New Cairo,
+ORD-1119,2026-07-03,Rania B.,Power Bank 10000mAh,4,750.00,"3,000.00",InstaPay, Alexandria,gift wrap
+ORD-1120,27/01/2026,Mona S.,Phone Case,2,12.00,24.00,Vodafone Cash,Cairo,
+ORD-1121,23/05/2026,Dina F.,Bluetooth Speaker,3,EGP 100,298.50,Visa,Alexandria,
+ORD-1122,22/12/2026,Nour E.,Bluetooth Speaker,1,120,120.00,InstaPay,New Cairo,
+ORD-1123,20/11/2026,Omar H.,Desk Lamp,5,$750.00,N/A,Mastercard,Al Rehab,
+ORD-1124,11/04/2026,Hassan M. ,Keyboard Cover,2,45.00 EGP,90.00,Mastercard,Tanta,
+ORD-1125,12/01/2026,Nour E.,Notebook A5,5,1 299.00,"6,495.00",Visa,Mansoura,
+ORD-1126,19/06/2026,Hassan M.,Keyboard Cover,2,"750,00","1,500.00",Vodafone Cash,New Cairo,gift wrap
+ORD-1127,06 Mar 2026,Mona S.,Desk Lamp,3,750.00,"2,250.00",Cash on delivery,Giza,
+ORD-1128,"Jan 17, 2026",Karim T.,Wireless Mouse,5,120.00,600.00,Cash on delivery,Mansoura,
+ORD-1129,2026-07-27,Mona S.,Power Bank 10000mAh,5,EGP 120,600.00,Vodafone Cash,Cairo,
+ORD-1130,TBD,Omar H.,"Men's ""Classic"" Shirt",3,45,,Cash on delivery,Mansoura,
+ORD-1131,21/03/2026,Mona S.,Notebook A5,2,$12.00,24.00,Visa,Al Rehab,
+ORD-1132,25/09/2026,Nour E.,Desk Lamp,4,120.00 EGP,480.00,Mastercard,Tanta,N/A
+ORD-1133,11/11/2026,Youssef A.,Desk Lamp,4,249.75,999.00,Cash on delivery,Mansoura,"call before delivery, second floor"
+ORD-1134,20/01/2026,Hassan M.,Bluetooth Speaker,1,"750,00",750.00,InstaPay,Tanta,
+ORD-1135,03/08/2026,Karim T.,"USB-C Cable, 2m",5,120.00,600.00,Cash on delivery,Tanta,
+ORD-1136,04/07/2026,Hassan M.,Wireless Mouse,2,12.00,24.00,Visa, Mansoura,
+ORD-1137,13 Nov 2026,Youssef A.,Bluetooth Speaker,2,"EGP 1,299","2,598.00",InstaPay,New Cairo,
+ORD-1138,"May 10, 2026",Karim  R.,Desk Lamp,3,12,36.00,Cash on delivery,Alexandria,
+ORD-1139,2026-03-21,Youssef A.,"USB-C Cable, 2m",4,$45.00,180.00,Vodafone Cash,Al Rehab,
+ORD-1140,26/01/2026,Nour E.,"Men's ""Classic"" Shirt",2,99.50 EGP,199.00,Mastercard,Giza,gift wrap
+ORD-1141,19/04/2026,Rania B.,Desk Lamp,5,249.75,"1,248.75",Visa,Al Rehab,
+ORD-1142,06/05/2026,Hassan M.,Wireless Mouse,3,"12,00",36.00,Vodafone Cash,Tanta,
+ORD-1143,18/08/2026,Omar H.,Desk Lamp,4,120.00,,Vodafone Cash,Tanta,
+ORD-1144,03/08/2026,Salma K.,Notebook A5,1,99.50,99.50,Visa,Tanta,
+ORD-1145,26/07/2026,Karim T.,Keyboard Cover,3,EGP 750,"2,250.00",,Mansoura,
+ORD-1146,08/01/2026,Dina F.,Bluetooth Speaker,4,750,"3,000.00",Visa,Mansoura,
+ORD-1147,14 Oct 2026,Youssef A.,Notebook A5,2,$750.00,"1,500.00",Mastercard,Giza,gift wrap
+ORD-1148,"Sep 9, 2026",Youssef A.,Power Bank 10000mAh,3,249.75 EGP,749.25,Vodafone Cash,Cairo,
+ORD-1149,2026-10-05,Youssef A.,"USB-C Cable, 2m",2,750.00,"1,500.00",Visa,Tanta,
+ORD-1150,05/02/2026,Nour E.,Phone Case,5,"12,00",60.00,Vodafone Cash,Cairo,
+ORD-1151,16/12/2026,Dina F.,"Men's ""Classic"" Shirt",5,249.75,"1,248.75",Vodafone Cash,Alexandria,
+ORD-1152,01/04/2026,Hassan M.,Laptop Stand,1,750.00,750.00,InstaPay,Giza,"call before delivery, second floor"
+ORD-1153,02/09/2026,Hassan M.,Keyboard Cover,4,EGP 100,398.00,Mastercard, Alexandria,
+ORD-1154,10/07/2026,Mona S.,Keyboard Cover,3,1299,"3,897.00",Cash on delivery,Alexandria,gift wrap
+ORD-1155,03/11/2026,Youssef A. ,"Men's ""Classic"" Shirt",4,$12.00,48.00,InstaPay,Mansoura,,extra note
+ORD-1156,26/02/2026,Dina F.,"USB-C Cable, 2m",4,12.00 EGP,,InstaPay,Giza,
+ORD-1157,10 Oct 2026,Mona S.,Desk Lamp,1,750.00,750.00,Visa,New Cairo,
+ORD-1158,"May 5, 2026",Hassan M.,Keyboard Cover,3,"120,00",360.00,InstaPay,New Cairo,
+ORD-1159,2026-02-22,Omar H.,Laptop Stand,2,1299.00,"2,598.00",Cash on delivery,ALEXANDRIA,
+ORD-1160,10/05/2026,Rania B.,Desk Lamp,3,"1,299.00","3,897.00",InstaPay,Cairo,
+ORD-1161,04/03/2026,Rania  B.,"Men's ""Classic"" Shirt",2,EGP 12,24.00,Visa,Giza,gift wrap
+ORD-1162,07/07/2026,Karim R.,Desk Lamp,5,12,60.00,Cash on delivery,Cairo,
+ORD-1163,08/01/2026,Youssef A.,"Men's ""Classic"" Shirt",4,$1299.00,"5,196.00",Cash on delivery,Alexandria,
+ORD-1164,27/07/2026,Karim T.,Wireless Mouse,2,750.00 EGP,N/A,Visa,Tanta,
+ORD-1165,23/07/2026,Dina F.,Bluetooth Speaker,4,249.75,999.00,Cash on delivery,Mansoura,N/A
+ORD-1166,13/10/2026,Nour E.,Laptop Stand,5,"249,75","1,248.75",Cash on delivery,Alexandria,
+ORD-1167,11 Apr 2026,Nour E.,Phone Case,4,45.00,180.00,Vodafone Cash,Al Rehab,
+ORD-1168,"Sep 7, 2026",Nour E.,Phone Case,1,249.75,249.75,Visa,Alexandria,gift wrap
+ORD-1169,2026-09-25,Omar H.,Keyboard Cover,2,EGP 120,,Vodafone Cash,New Cairo,
+ORD-1170,17/03/2026,Rania B.,Laptop Stand,5,12,60.00,Visa, New Cairo,
+ORD-1171,01/11/2026,Salma K.,"Men's ""Classic"" Shirt",2,$99.50,199.00,InstaPay,New Cairo,"call before delivery, second floor"
+ORD-1172,14/12/2026,Nour E.,Bluetooth Speaker,1,750.00 EGP,750.00,Mastercard,Alexandria,
+ORD-1173,15/02/2026,Dina F.,Wireless Mouse,2,249.75,499.50,Vodafone Cash,New Cairo,
+ORD-1174,18/02/2026,Karim T.,Phone Case,2,"12,00",24.00,,New Cairo,
+ORD-1175,05/02/2026,Karim R.,Phone Case,3,99.50,298.50,Vodafone Cash,Alexandria,gift wrap
+ORD-1176,27/03/2026,Youssef A.,Power Bank 10000mAh,5,750.00,"3,750.00",Cash on delivery,Al Rehab,
+ORD-1177,02 Jul 2026,Youssef A.,Wireless Mouse,3,EGP 750,"2,250.00",InstaPay,New Cairo,
+ORD-1178,"Nov 19, 2026",Karim R.,Wireless Mouse,2,N/A,"2,598.00",Cash on delivery,Giza,
+ORD-1179,2026-07-17,Mona S.,Power Bank 10000mAh,4,$99.50,398.00,Mastercard,New Cairo,
+ORD-1180,05/05/2026,Salma K.,Power Bank 10000mAh,3,45.00 EGP,135.00,Cash on delivery,Mansoura,
+ORD-1181,22/03/2026,Hassan M.,Desk Lamp,5,45.00,225.00,InstaPay,Alexandria,
+ORD-1182,14/10/2026,Rania B.,Notebook A5,3,"1.299,00",,InstaPay,Tanta,gift wrap
+ORD-1183,28/12/2026,Hassan M.,Notebook A5,1,249.75,249.75,Cash on delivery,New Cairo,
+ORD-1184,11/09/2026,Karim  T.,Notebook A5,4,45.00,180.00,Mastercard,Cairo,
+ORD-1185,10/12/2026,Rania B.,Notebook A5,4,EGP 250,999.00,Mastercard,Tanta,
+ORD-1186,26/05/2026,Rania B. ,"Men's ""Classic"" Shirt",2,45,90.00,InstaPay,Giza,
+ORD-1187,17 Jul 2026,Karim R.,Desk Lamp,1,$249.75,249.75,Visa, New Cairo,
+ORD-1188,"Nov 10, 2026",Hassan M.,Laptop Stand,two,12.00 EGP,12.00,Mastercard,Tanta,
+ORD-1189,2026-07-18,Rania B.,Wireless Mouse,2,12.00,24.00,InstaPay,New Cairo,gift wrap
+ORD-1190,04/02/2026,Mona S.,Keyboard Cover,2,"45,00",90.00,Vodafone Cash,New Cairo,"call before delivery, second floor"
+ORD-1191,15/01/2026,Omar H.,Laptop Stand,3,45.00,135.00,Mastercard,Giza,
+ORD-1192,03/08/2026,Dina F.,Keyboard Cover,4,99.50,398.00,Mastercard,Mansoura,
+ORD-1193,19/04/2026,Karim R.,Phone Case,1,"EGP 1,299","1,299.00",Mastercard,Alexandria,
+ORD-1194,11/08/2026,-,Laptop Stand,2,120,240.00,Cash on delivery,Giza,
+ORD-1195,11/06/2026,Dina F.,"USB-C Cable, 2m",2,$12.00,,Vodafone Cash,Giza,
+ORD-1196,18/11/2026,Salma K.,Laptop Stand,1,12.00 EGP,12.00,Cash on delivery,Alexandria,gift wrap
+ORD-1197,24 Jun 2026,Omar H.,Notebook A5,2,120.00,240.00,InstaPay,Al Rehab,
+ORD-1198,"Mar 3, 2026",Salma K.,Phone Case,1,"12,00",12.00,Visa,Alexandria,N/A
+ORD-1199,2026-12-06,Salma K.,Keyboard Cover,3,750.00,"2,250.00",Mastercard,Alexandria,
+ORD-1200,26/11/2026,Karim T.,"Men's ""Classic"" Shirt",5,249.75,"1,248.75",Visa,Alexandria,
+ORD-1201,06/11/2026,Salma K.,Phone Case,2,EGP 12,24.00,Cash on delivery,Al Rehab,
+ORD-1202,03/08/2026,Karim T.,"Men's ""Classic"" Shirt",5,45,225.00,Cash on delivery
+ORD-1203,19/05/2026,Karim T.,Phone Case,4,$750.00,"3,000.00",,Cairo,gift wrap
+ORD-1204,06/05/2026,Salma K.,Laptop Stand,2,120.00 EGP,240.00,Vodafone Cash, Cairo,
+ORD-1205,06/03/2026,Karim R.,Power Bank 10000mAh,4,750.00,N/A,Vodafone Cash,Al Rehab,
+ORD-1206,01/08/2026,Karim R.,Wireless Mouse,1,"249,75",249.75,Mastercard,Alexandria,
+ORD-1207,22 Aug 2026,Karim  R.,Keyboard Cover,3,249.75,749.25,Vodafone Cash,Mansoura,
+ORD-1208,"Mar 18, 2026",Rania B.,Wireless Mouse,1,249.75,,InstaPay,Giza,
+ORD-1209,2026-08-22,Karim T.,Phone Case,2,EGP 120,240.00,InstaPay,New Cairo,"call before delivery, second floor"
+ORD-1210,05/06/26,Rania B.,Desk Lamp,3,45,135.00,Visa,New Cairo,gift wrap
+ORD-1211,23/01/2026,Rania B.,Desk Lamp,2,$120.00,240.00,Visa,New Cairo,
+ORD-1212,01/10/2026,Dina F.,Notebook A5,5,1299.00 EGP,"6,495.00",Mastercard,TANTA,
+ORD-1213,26/01/2026,Mona S.,"Men's ""Classic"" Shirt",2,249.75,499.50,Vodafone Cash,New Cairo,
+ORD-1214,26/12/2026,Salma K.,Power Bank 10000mAh,2,"45,00",90.00,Mastercard,Al Rehab,
+ORD-1215,02/12/2026,Nour E.,Power Bank 10000mAh,5,750.00,"3,750.00",Mastercard,Tanta,
+ORD-1216,19/08/2026,Mona S.,Keyboard Cover,2,"1,299.00","2,598.00",Mastercard,Giza,
+ORD-1217,06 Aug 2026,Rania B. ,Desk Lamp,1,EGP 120,120.00,InstaPay,Al Rehab,gift wrap
+ORD-1218,"Dec 12, 2026",Salma K.,"USB-C Cable, 2m",2,1299,"2,598.00",Vodafone Cash,Giza,
+ORD-1219,2026-12-05,Dina F.,Keyboard Cover,1,$45.00,45.00,Visa,Al Rehab,
+ORD-1220,17/03/2026,Mona S.,Notebook A5,5,120.00 EGP,600.00,InstaPay,Al Rehab,
+ORD-1221,03/01/2026,Rania B.,Laptop Stand,3,120.00,,Cash on delivery, New Cairo,
+ORD-1222,28/04/2026,Hassan M.,Desk Lamp,1,"99,50",99.50,Mastercard,Alexandria,
+ORD-1223,11/10/2026,Salma K.,"USB-C Cable, 2m",2,1299.00,"2,598.00",Vodafone Cash,Mansoura,
+ORD-1224,02/12/2026,Nour E.,Power Bank 10000mAh,5,99.50,497.50,InstaPay,Tanta,gift wrap
+ORD-1225,13/04/2026,Hassan M.,Notebook A5,1,EGP 100,99.50,InstaPay,Alexandria,
+ORD-1226,08/03/2026,Karim T.,Wireless Mouse,4,100,398.00,InstaPay,Giza,
+ORD-1227,20 Aug 2026,Omar H.,Desk Lamp,4,$1299.00,"5,196.00",Visa,Tanta,
+ORD-1228,"Apr 16, 2026",Karim T.,Notebook A5,4,45.00 EGP,180.00,Cash on delivery,Mansoura,"call before delivery, second floor"
+ORD-1229,2026-06-09,Omar H.,Power Bank 10000mAh,1,249.75,249.75,Visa,Mansoura,
+ORD-1230,09/09/2026,Hassan  M.,Power Bank 10000mAh,2,"120,00",240.00,Cash on delivery,Alexandria,
+ORD-1231,02/03/2026,Nour E.,Wireless Mouse,2,12.00,24.00,Cash on delivery,Cairo,N/A
+ORD-1232,11/07/2026,Dina F.,"Men's ""Classic"" Shirt",4,120.00,480.00,,Tanta,
+ORD-1233,17/11/2026,Karim R.,Phone Case,4,EGP 250,999.00,Visa,Al Rehab,
+ORD-1234,02/04/2026,Youssef A.,Keyboard Cover,5,100,,Cash on delivery,Giza,
+ORD-1235,10/07/2026,Hassan M.,Desk Lamp,5,$12.00,60.00,Visa,New Cairo,
+ORD-1236,23/09/2026,Omar H.,Bluetooth Speaker,4,12.00 EGP,48.00,InstaPay,Giza,
+ORD-1237,07 May 2026,Karim T.,Desk Lamp,4,99.50,398.00,InstaPay,New Cairo,
+ORD-1238,"Jun 28, 2026",Salma K.,"Men's ""Classic"" Shirt",3,"120,00",360.00,Mastercard, New Cairo,gift wrap
+ORD-1239,2026-03-07,Karim R.,"USB-C Cable, 2m",4,249.75,999.00,Cash on delivery,Tanta,
+ORD-1240,25/12/2026,Omar H.,"Men's ""Classic"" Shirt",2,249.75,499.50,Mastercard,Mansoura,
+ORD-1241,04/06/2026,Salma K.,Phone Case,1,EGP 750,750.00,InstaPay,Cairo,
+ORD-1242,13/08/2026,Karim R.,Desk Lamp,4,120,480.00,Mastercard,Al Rehab,
+ORD-1243,23/05/2026,Salma K.,Wireless Mouse,4,$99.50,398.00,InstaPay,Tanta,
+ORD-1244,06/06/2026,Salma K.,Keyboard Cover,1,12.00 EGP,12.00,Mastercard,Al Rehab,
+ORD-1245,26/03/2026,Dina F.,Power Bank 10000mAh,3,12.00,36.00,Vodafone Cash,Alexandria,gift wrap
+ORD-1246,23/01/2026,Hassan M.,"Men's ""Classic"" Shirt",3,"45,00",N/A,InstaPay,Alexandria,
+ORD-1247,02 Jul 2026,Dina F.,Power Bank 10000mAh,3,1299.00,,Mastercard,Alexandria,"call before delivery, second floor"
+ORD-1248,"Jan 3, 2026",Karim R. ,Bluetooth Speaker,3,120.00,360.00,Vodafone Cash,Alexandria,
+ORD-1249,2026-11-09,Youssef A.,Desk Lamp,4,EGP 250,999.00,Mastercard,Alexandria,
+ORD-1250,01/10/2026,Salma K.,"Men's ""Classic"" Shirt",1,250,249.75,Vodafone Cash,Al Rehab,
+ORD-1251,20/07/2026,Mona S.,Phone Case,1,$750.00,750.00,InstaPay,Al Rehab,
+ORD-1252,13/07/2026,Karim R.,Wireless Mouse,5,120.00 EGP,600.00,Mastercard,Al Rehab,gift wrap
+ORD-1253,12/08/2026,Karim  R.,Wireless Mouse,5,99.50,497.50,Mastercard,Giza,
+ORD-1254,09/11/2026,Salma K.,Laptop Stand,5,1.234,225.00,Vodafone Cash,Al Rehab,
+ORD-1255,01/04/2026,Karim T.,Desk Lamp,5,45.00,225.00,Vodafone Cash, Tanta,
+ORD-1256,18/12/2026,Nour E.,Phone Case,3,45.00,135.00,Cash on delivery,Alexandria,
+ORD-1257,26 Dec 2026,Salma K.,Notebook A5,2,EGP 100,199.00,Visa,Giza,
+ORD-1258,"Oct 11, 2026",Dina F.,Power Bank 10000mAh,3,120,360.00,InstaPay,Alexandria,
+ORD-1259,2026-12-12,Karim T.,Desk Lamp,2,$12.00,24.00,Visa,Alexandria,gift wrap
+ORD-1260,11/12/2026,Youssef A.,Keyboard Cover,2,45.00 EGP,,Cash on delivery,Tanta,
+ORD-1261,04/12/2026,Omar H.,"Men's ""Classic"" Shirt",4,249.75,999.00,,Cairo,
+ORD-1262,06/10/2026,Hassan M.,Desk Lamp,1,"120,00",120.00,Mastercard,Al Rehab,
+ORD-1263,17/12/2026,Hassan M.,Phone Case,3,120.00,360.00,Mastercard,Giza,
+ORD-1264,11/04/2026,Rania B.,Wireless Mouse,5,"1,299.00","6,495.00",Visa,New Cairo,N/A
+ORD-1265,24/05/2026,Youssef A.,Wireless Mouse,2,"EGP 1,299","2,598.00",Vodafone Cash,MANSOURA,
+ORD-1266,10/04/2026,Youssef A.,"USB-C Cable, 2m",4,250,999.00,Visa,Alexandria,"call before delivery, second floor"
+ORD-1267,23 May 2026,Hassan M.,Phone Case,4,,"5,196.00",Visa,Cairo,
+ORD-1268,"Dec 6, 2026",Mona S.,"USB-C Cable, 2m",2,120.00 EGP,240.00,Mastercard,Mansoura,
+ORD-1269,2026-02-18,Hassan M.,Bluetooth Speaker,1,750.00,750.00,Vodafone Cash,Tanta,
+ORD-1270,16/03/2026,Nour E.,"Men's ""Classic"" Shirt",3,"1.299,00","3,897.00",Mastercard,Giza,
+ORD-1271,13/12/2026,Rania B.,Notebook A5,2,249.75,499.50,InstaPay,Mansoura,
+ORD-1272,23/04/2026,Karim T.,Phone Case,2,"1,299.00","2,598.00",Visa, Tanta,
+ORD-1273,04/09/2026,Omar H.,Desk Lamp,4,EGP 45,,Visa,Alexandria,gift wrap
+ORD-1274,01/05/2026,Rania B.,Power Bank 10000mAh,2,120,240.00,InstaPay,Alexandria,
+ORD-1275,11/04/2026,Mona S.,Desk Lamp,2,$120.00,240.00,Vodafone Cash,Alexandria,
+ORD-1276,18/01/2026,Youssef  A.,"Men's ""Classic"" Shirt",1,750.00 EGP,750.00,Mastercard,Mansoura,
+ORD-1277,03 Jan 2026,Youssef A.,Bluetooth Speaker,4,99.50,398.00,Visa,Tanta,
+ORD-1278,"Aug 14, 2026",Karim R.,Notebook A5,3,"750,00","2,250.00",Vodafone Cash,Al Rehab,
+ORD-1279,2026-01-18,Salma K. ,Keyboard Cover,5,12.00,60.00,Vodafone Cash,Alexandria,
+ORD-1280,09/04/2026,Omar H.,Laptop Stand,4,249.75,999.00,Cash on delivery,Giza,gift wrap
+ORD-1281,28/01/2026,Youssef A.,Keyboard Cover,1,EGP 12,12.00,Cash on delivery,Alexandria,
+ORD-1282,12/01/2026,Karim T.,Phone Case,1,250,249.75,InstaPay,Cairo,
+ORD-1283,07/02/2026,Nour E.,"USB-C Cable, 2m",5,$120.00,600.00,Visa,Tanta,
+ORD-1284,24/08/2026,Hassan M.,Phone Case,5,750.00 EGP,"3,750.00",Cash on delivery,Al Rehab,
+ORD-1285,13/12/2026,Hassan M.,Phone Case,5,45.00,225.00,Cash on delivery,New Cairo,"call before delivery, second floor"
+ORD-1286,05/04/2026,Nour E.,Notebook A5,3,"249,75",,Mastercard,Tanta,
+ORD-1287,12 Nov 2026,Dina F.,Bluetooth Speaker,3,120.00,N/A,Cash on delivery,Mansoura,gift wrap
+ORD-1288,"Oct 11, 2026",Mona S.,Phone Case,3,99.50,298.50,Visa,Giza,
+ORD-1289,2026-12-02,Youssef A.,Keyboard Cover,3,EGP 12,36.00,Visa, Giza,
+ORD-1290,12/02/2026,Youssef A.,Wireless Mouse,3,120,360.00,,Al Rehab,
+ORD-1291,01/01/2026,,"USB-C Cable, 2m",4,$45.00,180.00,Mastercard,New Cairo,
+ORD-1292,27/04/2026,Karim R.,Wireless Mouse,3,45.00 EGP,135.00,Vodafone Cash,Cairo,
+ORD-1293,19/06/2026,Hassan M.,Desk Lamp,2,1 299.00,"2,598.00",InstaPay,Tanta,
+ORD-1294,23/03/2026,Omar H.,"Men's ""Classic"" Shirt",4,"120,00",480.00,Visa,Tanta,gift wrap
+ORD-1295,12/09/2026,Karim R.,Wireless Mouse,4,12.00,48.00,Cash on delivery,Giza,
+ORD-1296,20/10/2026,Nour E.,Desk Lamp,4,249.75,999.00,Vodafone Cash,Cairo,
+ORD-1297,04 Dec 2026,Dina F.,Notebook A5,4,"EGP 1,299","5,196.00",InstaPay,New Cairo,N/A
+ORD-1298,"Jul 8, 2026",Rania B.,Keyboard Cover,5,45,225.00,Vodafone Cash,Cairo,
+ORD-1299,2026-11-17,Dina  F.,Desk Lamp,3,$249.75,,Cash on delivery,New Cairo,
+ORD-1300,02/06/2026,Youssef A.,Keyboard Cover,4,120.00 EGP,480.00,Mastercard,Mansoura,
+ORD-1301,20/06/2026,Salma K.,Desk Lamp,5,1 299.00,"6,495.00",Cash on delivery,Tanta,gift wrap
+ORD-1302,05/08/2026,Mona S.,Laptop Stand,2,"750,00","1,500.00",Visa,Tanta,
+ORD-1303,04/02/2026,Karim T.,Phone Case,3,45.00,135.00,Visa,Tanta
+ORD-1304,02/12/2026,Nour E.,Phone Case,5,750.00,"3,750.00",Mastercard,Al Rehab,"call before delivery, second floor"
+ORD-1305,07/09/2026,Karim R.,Notebook A5,2,"EGP 1,299","2,598.00",Mastercard,Mansoura,
+ORD-1306,08/02/2026,Mona S.,Keyboard Cover,4,750,"3,000.00",InstaPay, Giza,
+ORD-1307,03 Aug 2026,Karim R.,Keyboard Cover,1,$750.00,750.00,Visa,Tanta,
+ORD-1308,"Mar 12, 2026",Mona S.,Bluetooth Speaker,1,120.00 EGP,120.00,Visa,Tanta,gift wrap
+ORD-1309,2026-02-10,Hassan M.,Wireless Mouse,5,1 299.00,"6,495.00",Cash on delivery,Tanta,
+ORD-1310,22/10/2026,Dina F. ,Desk Lamp,1,"45,00",45.00,Visa,New Cairo,
+ORD-1311,21/06/2026,Salma K.,Keyboard Cover,4,1299.00,"5,196.00",Cash on delivery,Tanta,
+ORD-1312,11/12/2026,Nour E.,Phone Case,5,99.50,,Visa,Giza,
+ORD-1313,25/03/2026,Youssef A.,Power Bank 10000mAh,4,EGP 45,180.00,Visa,Alexandria,
+ORD-1314,04/05/2026,Nour E.,Power Bank 10000mAh,5,120,600.00,Mastercard,Giza,
+ORD-1315,01/02/2026,Salma K.,Bluetooth Speaker,3,$750.00,"2,250.00",InstaPay,Giza,gift wrap
+ORD-1316,05/02/2026,Omar H.,Notebook A5,3,750.00 EGP,"2,250.00",Vodafone Cash,Al Rehab,
+ORD-1317,09 Aug 2026,Youssef A.,Keyboard Cover,1,45.00,45.00,Mastercard,New Cairo,
+ORD-1318,"Jul 23, 2026",Salma K.,Desk Lamp,5,"45,00",225.00,Mastercard,CAIRO,
+ORD-1319,2026-05-28,Mona S.,Desk Lamp,2,1299.00,"2,598.00",,Giza,
+ORD-1320,24/07/2026,Rania B.,Laptop Stand,4,12.00,48.00,Cash on delivery,Alexandria,
+ORD-1321,14/06/2026,Omar H.,Power Bank 10000mAh,4,EGP 12,48.00,Mastercard,Alexandria,
+ORD-1322,22/12/2026,Karim  R.,Power Bank 10000mAh,2,45,90.00,InstaPay,Alexandria,gift wrap
+ORD-1323,05/10/2026,Omar H.,Notebook A5,4,$120.00,480.00,Mastercard, Cairo,"call before delivery, second floor"
+ORD-1324,27/10/2026,Mona S.,Keyboard Cover,1,1299.00 EGP,"1,299.00",Visa,Cairo,
+ORD-1325,26/06/2026,Karim R.,Bluetooth Speaker,1,12.00,,Vodafone Cash,Mansoura,
+ORD-1326,23/06/2026,Karim R.,Wireless Mouse,4,"45,00",180.00,Mastercard,Giza,
+ORD-1327,15 Sep 2026,Nour E.,Desk Lamp,5,45.00,225.00,Visa,Cairo,
+ORD-1328,"Jul 26, 2026",Hassan M.,Laptop Stand,5,12.00,N/A,Cash on delivery,Cairo,
+ORD-1329,2026-08-03,Hassan M.,Laptop Stand,5,EGP 250,"1,248.75",Visa,Al Rehab,gift wrap
+ORD-1330,12/03/2026,Karim T.,Notebook A5,1,12,12.00,Cash on delivery,Cairo,N/A
+ORD-1331,06/11/2026,Rania B.,Phone Case,4,$750.00,"3,000.00",Cash on delivery,Al Rehab,
+ORD-1332,15/03/2026,Karim R.,Bluetooth Speaker,3,750.00 EGP,"2,250.00",Cash on delivery,Cairo,
+ORD-1333,12/07/2026,Karim T.,Keyboard Cover,5,45.00,225.00,Cash on delivery,Alexandria,
+ORD-1334,17/10/2026,Mona S.,"Men's ""Classic"" Shirt",5,"99,50",497.50,Visa,Mansoura,
+ORD-1335,03/09/2026,Karim T.,Phone Case,3,120.00,360.00,Visa,Giza,
+ORD-1336,19/07/2026,Dina F.,"USB-C Cable, 2m",2,249.75,499.50,InstaPay,Giza,gift wrap
+ORD-1337,18 Feb 2026,Dina F.,Wireless Mouse,1,EGP 750,750.00,Vodafone Cash,Giza,
+ORD-1338,"Oct 5, 2026",Karim T.,Wireless Mouse,4,250,,Vodafone Cash,Tanta,
+ORD-1339,2026-02-23,Hassan M.,"USB-C Cable, 2m",2,$99.50,199.00,Cash on delivery,Mansoura,
+ORD-1340,24/12/2026,Hassan M.,Wireless Mouse,3,249.75 EGP,749.25,Vodafone Cash, Cairo,
+ORD-1341,13/02/2026,Dina F. ,Phone Case,5,12.00,60.00,Cash on delivery,Al Rehab,
+ORD-1342,14/05/2026,Mona S.,Laptop Stand,3,"249,75",749.25,Cash on delivery,Mansoura,"call before delivery, second floor"
+ORD-1343,14/06/2026,Dina F.,Laptop Stand,5,99.50,497.50,Vodafone Cash,New Cairo,gift wrap
+ORD-1344,04/07/2026,Omar H.,Phone Case,5,120.00,600.00,Visa,Alexandria,
+ORD-1345,03/07/2026,Dina  F.,Notebook A5,3,EGP 12,36.00,InstaPay,Alexandria,
+ORD-1346,15/02/2026,Karim R.,Phone Case,5,45,225.00,Visa,New Cairo,
+ORD-1347,13 Sep 2026,Nour E.,Notebook A5,2,$12.00,24.00,Cash on delivery,Mansoura,
+ORD-1348,"Jan 12, 2026",Nour E.,Bluetooth Speaker,4,99.50 EGP,398.00,,Mansoura,
+ORD-1349,2026-08-17,Karim R.,Bluetooth Speaker,4,249.75,999.00,Cash on delivery,Cairo,
+ORD-1350,23/10/2026,Nour E.,Laptop Stand,3,"249,75",749.25,Mastercard,Tanta,gift wrap
+ORD-1351,10/04/2026,Rania B.,Power Bank 10000mAh,1,120.00,,Visa,Al Rehab,
+ORD-1352,04/09/2026,Nour E.,"USB-C Cable, 2m",1,99.50,99.50,Mastercard,New Cairo,
+ORD-1353,09/07/2026,Nour E.,Notebook A5,1,EGP 120,120.00,Vodafone Cash,Mansoura,
+ORD-1354,04/02/2026,Hassan M.,Laptop Stand,3,120,360.00,Cash on delivery,Alexandria,
+ORD-1355,05/03/2026,Omar H.,Phone Case,1,$750.00,750.00,InstaPay,Cairo,
+ORD-1356,13/10/2026,Mona S.,Keyboard Cover,2,,240.00,Cash on delivery,New Cairo,
+ORD-1357,22 Apr 2026,Rania B.,Keyboard Cover,1,750.00,750.00,InstaPay, Al Rehab,gift wrap
+ORD-1358,"Nov 11, 2026",Mona S.,Wireless Mouse,1,"1.299,00","1,299.00",Visa,Al Rehab,
+ORD-1359,2026-08-25,Hassan M.,"Men's ""Classic"" Shirt",4,120.00,480.00,Cash on delivery,Tanta,
+ORD-1360,04/06/2026,Karim T.,"Men's ""Classic"" Shirt",1,"1,299.00","1,299.00",Mastercard,Mansoura,
+ORD-1361,21/09/2026,Mona S.,Laptop Stand,1,"EGP 1,299","1,299.00",Mastercard,New Cairo,"call before delivery, second floor"
+ORD-1362,05/02/2026,Youssef A.,Phone Case,4,1299,"5,196.00",Cash on delivery,Al Rehab,
+ORD-1363,13/04/2026,Dina F.,Desk Lamp,4,$12.00,48.00,InstaPay,New Cairo,N/A
+ORD-1364,25/08/2026,Mona S.,Keyboard Cover,2,750.00 EGP,,Vodafone Cash,Alexandria,gift wrap
+ORD-1365,07/01/2026,Nour E.,Wireless Mouse,3,1 299.00,"3,897.00",Vodafone Cash,Tanta,
+ORD-1366,17/11/2026,Hassan M.,Desk Lamp,5,"249,75","1,248.75",InstaPay,Alexandria,
+ORD-1367,25 Oct 2026,Youssef A.,Desk Lamp,4,120.00,480.00,Cash on delivery,Mansoura,
+ORD-1368,"Apr 16, 2026",Omar  H.,Bluetooth Speaker,4,249.75,999.00,Cash on delivery,Alexandria,
+ORD-1369,2026-05-03,Hassan M.,Laptop Stand,2,"EGP 1,299",N/A,Vodafone Cash,Cairo,
+ORD-1370,18/03/2026,Hassan M.,Keyboard Cover,4,1299,"5,196.00",InstaPay,Cairo,
+ORD-1371,08/03/2026,Rania B.,"Men's ""Classic"" Shirt",3,$249.75,749.25,Visa,CAIRO,gift wrap
+ORD-1372,23/06/2026,Rania B. ,Wireless Mouse,5,1299.00 EGP,"6,495.00",Mastercard,Al Rehab,
+ORD-1373,05/08/2026,Nour E.,Phone Case,1,99.50,99.50,Visa,Giza,
+ORD-1374,07/09/2026,Rania B.,Bluetooth Speaker,1,"99,50",99.50,Visa, New Cairo,
+ORD-1375,06/06/2026,Nour E.,Bluetooth Speaker,1,750.00,750.00,Mastercard,New Cairo,
+ORD-1376,28/12/2026,Omar H.,"Men's ""Classic"" Shirt",2,120.00,240.00,Cash on delivery,Giza,
+ORD-1377,18 May 2026,Omar H.,Phone Case,3,EGP 250,,,Alexandria,
+ORD-1378,"Feb 16, 2026",Omar H.,"USB-C Cable, 2m",3,750,"2,250.00",Mastercard,New Cairo,gift wrap
+ORD-1379,2026-07-05,Youssef A.,Keyboard Cover,2,$249.75,499.50,Cash on delivery,New Cairo,
+ORD-1380,26/12/2026,Youssef A.,Keyboard Cover,5,750.00 EGP,"3,750.00",Mastercard,Alexandria,"call before delivery, second floor"
+ORD-1381,02/07/2026,Nour E.,Keyboard Cover,2,1 299.00,"2,598.00",InstaPay,Mansoura,
+ORD-1382,12/06/2026,Salma K.,Keyboard Cover,3,"249,75",749.25,Mastercard,Giza,
+ORD-1383,03/09/2026,Mona S.,Power Bank 10000mAh,1,120.00,120.00,Cash on delivery,Cairo,
+ORD-1384,19/02/2026,Salma K.,Bluetooth Speaker,3,120.00,360.00,Visa,Cairo,
+ORD-1385,22/11/2026,Mona S.,Wireless Mouse,1,"EGP 1,299","1,299.00",Vodafone Cash,Giza,gift wrap
+ORD-1386,22/09/2026,Karim T.,"Men's ""Classic"" Shirt",4,250,999.00,Visa,Cairo,
+ORD-1387,17 Dec 2026,Nour E.,Power Bank 10000mAh,4,$99.50,398.00,Cash on delivery,Al Rehab,
+ORD-1388,"Aug 5, 2026",N/A,Desk Lamp,1,249.75 EGP,249.75,Vodafone Cash,Cairo,
+ORD-1389,2026-05-05,Omar H.,Bluetooth Speaker,2,12.00,24.00,Mastercard,Giza,
+ORD-1390,18/03/2026,Hassan M.,"USB-C Cable, 2m",5,"1.299,00",,Vodafone Cash,Mansoura,
+ORD-1391,19/10/2026,Rania  B.,Bluetooth Speaker,2,45.00,90.00,Vodafone Cash, Giza,
+ORD-1392,02/02/2026,Mona S.,Phone Case,3,45.00,135.00,InstaPay,Cairo,gift wrap
+ORD-1393,05/03/2026,Rania B.,Keyboard Cover,5,EGP 750,"3,750.00",Cash on delivery,Cairo,
+ORD-1394,12/02/2026,Salma K.,Notebook A5,2,1299,"2,598.00",Mastercard,Alexandria,
+ORD-1395,08/06/2026,Hassan M.,"USB-C Cable, 2m",2,$120.00,240.00,Cash on delivery,New Cairo,
+ORD-1396,12/09/2026,Nour E.,Keyboard Cover,3,1299.00 EGP,"3,897.00",Visa,Al Rehab,N/A
+ORD-1397,06 Apr 2026,Youssef A.,Laptop Stand,3,1 299.00,"3,897.00",InstaPay,Giza,
+ORD-1398,"Jun 26, 2026",Youssef A.,Laptop Stand,5,"120,00",600.00,Vodafone Cash,New Cairo,
+ORD-1399,2026-05-19,Rania B.,"USB-C Cable, 2m",2,120.00,240.00,Visa,Cairo,"call before delivery, second floor"
+ORD-1012,08/12/2026,Mona S.,"USB-C Cable, 2m",1,1299.00 EGP,"1,299.00",InstaPay,Giza,
+ORD-1055,03/05/2026,Karim T.,Bluetooth Speaker,3,12.00,36.00,Cash on delivery,Alexandria,
+ORD-1088,"Sep 11, 2026",Nour E.,Notebook A5,2,"1,299.00","2,598.00",Visa,Mansoura,
+ORD-1140,26/01/2026,Nour E.,"Men's ""Classic"" Shirt",2,99.50 EGP,199.00,Mastercard,Giza,gift wrap
+ORD-1176,27/03/2026,Youssef A.,Power Bank 10000mAh,5,750.00,"3,750.00",Cash on delivery,Al Rehab,
+ORD-1220,17/03/2026,Mona S.,Notebook A5,5,120.00 EGP,600.00,InstaPay,Al Rehab,
+ORD-1265,24/05/2026,Youssef A.,Wireless Mouse,2,"EGP 1,299","2,598.00",Vodafone Cash,MANSOURA,
+ORD-1301,20/06/2026,Salma K.,Desk Lamp,5,1 299.00,"6,495.00",Cash on delivery,Tanta,gift wrap
+ORD-1340,24/12/2026,Hassan M.,Wireless Mouse,3,249.75 EGP,749.25,Vodafone Cash, Cairo,
+ORD-1388,"Aug 5, 2026",N/A,Desk Lamp,1,249.75 EGP,249.75,Vodafone Cash,Cairo,
+ORD-1024,10/09/2026,Youssef A.,"Men's ""Classic"" Shirt",2,99.50,199.00,InstaPay,New Cairo,
+ORD-1199,2026-12-06,Salma K.,Keyboard Cover,3,750.00,"2,250.00",Mastercard,Alexandria,
+ORD-1250,01/10/2026,Salma K.,"Men's ""Classic"" Shirt",1,250,249.75,Vodafone Cash,Al Rehab,
+ORD-1371,08/03/2026,Rania B.,"Men's ""Classic"" Shirt",3,$249.75,749.25,Visa,CAIRO,gift wrap
