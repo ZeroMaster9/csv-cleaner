@@ -21,11 +21,12 @@ The file never leaves the browser. There is no upload, no server and no account.
   - fills or drops rows with empty cells, column by column, counting what each choice touched
 - Splits a column into several on a separator you pick, or joins two columns into a new one, after cleaning. Picking a column or a separator only stages the choice: it is applied when you press Apply, and Reset columns undoes it.
 - Per column choices for empty cells (keep, fill or drop) also wait for Apply.
+- Sorts the rows by any column, read as numbers or as letters, ascending or descending. Blank cells stay at the end, and rows that are not numbers go after the ones that are. Picking a column only stages the choice: the rows move when you press Apply, and Reset order puts them back the way the file had them.
 - Flags values it cannot settle (an impossible date, text in a number column, a short form that could mean two things). They are left as they were and listed.
   A leading zero settles the separator question: `0.025` and `0,025` are read as decimals, never as thousands groups, so they are not flagged.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
 - Profile: inferred types, distributions for numeric and date columns, value counts for text columns, missing-value patterns, outliers (flagged, never deleted) and a ranked list of issues.
-- Download the cleaned CSV. Once columns are split or merged, a second download offers the cleaned file with the new columns in it; the first download stays the cleaned file on its own. Download the summary of every change as a text file, or copy it.
+- Download the cleaned CSV, in the row order on screen. Once columns are split or merged, a second download offers the cleaned file with the new columns in it; the first download stays the cleaned file on its own. Download the summary of every change as a text file, or copy it.
 
 Nothing is changed silently. Every change is counted per column.
 

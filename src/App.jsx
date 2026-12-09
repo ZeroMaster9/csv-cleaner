@@ -7,11 +7,19 @@ import Profile from './components/Profile.jsx';
 import Preview from './components/Preview.jsx';
 import MissingPanel from './components/MissingPanel.jsx';
 import ColumnsPanel from './components/ColumnsPanel.jsx';
+import SortPanel from './components/SortPanel.jsx';
 import { detectDelimiter, detectHeaderRow, parseCsv, toCsv } from './lib/csv.js';
 import { DEFAULT_OPTIONS, cleanTable } from './lib/clean.js';
 import { profileTable } from './lib/profile.js';
 import { summaryText } from './lib/report.js';
-import { MERGE_SEPARATORS, SPLIT_SEPARATORS, mergeColumns, separatorValue, splitColumn } from './lib/structure.js';
+import {
+  MERGE_SEPARATORS,
+  SPLIT_SEPARATORS,
+  mergeColumns,
+  separatorValue,
+  sortRows,
+  splitColumn
+} from './lib/structure.js';
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const READ_MS = 2000;
@@ -37,8 +45,12 @@ function columnsName(fileName) {
 
 const EMPTY_SPLIT = { column: '', separator: 'comma', custom: '' };
 const EMPTY_MERGE = { first: '', second: '', separator: 'space', custom: '' };
+const EMPTY_SORT = { column: '', kind: 'number', direction: 'asc' };
 
-function buildResult(text, { dedupeKey = '', missing = {}, split = EMPTY_SPLIT, merge = EMPTY_MERGE } = {}) {
+function buildResult(
+  text,
+  { dedupeKey = '', missing = {}, split = EMPTY_SPLIT, merge = EMPTY_MERGE, sort = EMPTY_SORT } = {}
+) {
   const delimiter = detectDelimiter(text);
   const parsed = parseCsv(text, delimiter);
   if (!parsed.rows.length) throw new Error('No rows found in that file.');
@@ -84,7 +96,19 @@ function buildResult(text, { dedupeKey = '', missing = {}, split = EMPTY_SPLIT, 
     }
   }
 
-  return { ...cleaned, header, rows, entries, structure };
+  // Sorting runs last, on the rows as they stand after the column changes, so
+  // the new columns can be sorted on too.
+  let order = null;
+  if (sort.column) {
+    const sorted = sortRows(header, rows, sort);
+    if (sorted) {
+      rows = sorted.rows;
+      entries = null;
+      order = { ...sorted, column: sort.column };
+    }
+  }
+
+  return { ...cleaned, header, rows, entries, structure, sort: order };
 }
 
 export default function App() {
@@ -99,6 +123,8 @@ export default function App() {
   const [splitDraft, setSplitDraft] = useState(EMPTY_SPLIT);
   const [merge, setMerge] = useState(EMPTY_MERGE);
   const [mergeDraft, setMergeDraft] = useState(EMPTY_MERGE);
+  const [sort, setSort] = useState(EMPTY_SORT);
+  const [sortDraft, setSortDraft] = useState(EMPTY_SORT);
   const [problem, setProblem] = useState('');
   const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -128,11 +154,11 @@ export default function App() {
   const outcome = useMemo(() => {
     if (!input) return null;
     try {
-      return { result: buildResult(input.text, { dedupeKey, missing, split, merge }) };
+      return { result: buildResult(input.text, { dedupeKey, missing, split, merge, sort }) };
     } catch (error) {
       return { error: error.message };
     }
-  }, [input, dedupeKey, missing, split, merge]);
+  }, [input, dedupeKey, missing, split, merge, sort]);
 
   const controlColumns = (base && base.result ? base.result.header : null) || (outcome && outcome.result ? outcome.result.header : []);
   const missingColumns =
@@ -143,6 +169,7 @@ export default function App() {
   const missingPending = JSON.stringify(missingDraft) !== JSON.stringify(missing);
   const columnsPending =
     JSON.stringify(splitDraft) !== JSON.stringify(split) || JSON.stringify(mergeDraft) !== JSON.stringify(merge);
+  const sortPending = JSON.stringify(sortDraft) !== JSON.stringify(sort);
 
   const result = outcome && outcome.result;
 
@@ -152,11 +179,11 @@ export default function App() {
     if (!input) return null;
     if (outcome && outcome.result && outcome.result.structure.length === 0) return outcome;
     try {
-      return { result: buildResult(input.text, { dedupeKey, missing }) };
+      return { result: buildResult(input.text, { dedupeKey, missing, sort }) };
     } catch (error) {
       return { error: error.message };
     }
-  }, [input, dedupeKey, missing, outcome]);
+  }, [input, dedupeKey, missing, sort, outcome]);
   const profile = useMemo(
     () => (result ? profileTable(result.header, result.rows, result.report) : null),
     [result]
@@ -179,6 +206,8 @@ export default function App() {
       setSplitDraft(EMPTY_SPLIT);
       setMerge(EMPTY_MERGE);
       setMergeDraft(EMPTY_MERGE);
+      setSort(EMPTY_SORT);
+      setSortDraft(EMPTY_SORT);
       setTab('report');
       setStageName(name);
       setStage('reading');
@@ -267,7 +296,7 @@ export default function App() {
 
   const downloadSummary = () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile, result.structure);
+    const text = summaryText(result.report, input.name, profile, result.structure, result.sort);
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -281,7 +310,7 @@ export default function App() {
 
   const copySummary = async () => {
     if (!result) return;
-    const text = summaryText(result.report, input.name, profile, result.structure);
+    const text = summaryText(result.report, input.name, profile, result.structure, result.sort);
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -447,6 +476,18 @@ export default function App() {
                 }}
                 pending={columnsPending}
                 applied={result.structure}
+              />
+              <SortPanel
+                header={result.header}
+                sort={sortDraft}
+                onSort={setSortDraft}
+                onApply={() => setSort(sortDraft)}
+                onReset={() => {
+                  setSort(EMPTY_SORT);
+                  setSortDraft(EMPTY_SORT);
+                }}
+                pending={sortPending}
+                applied={result.sort}
               />
             </div>
 

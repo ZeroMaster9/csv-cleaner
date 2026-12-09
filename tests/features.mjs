@@ -2,7 +2,7 @@
 // cells, and the split and merge helpers. No browser needed.
 
 import { DEFAULT_OPTIONS, cleanTable } from '../src/lib/clean.js';
-import { mergeColumns, splitColumn } from '../src/lib/structure.js';
+import { mergeColumns, sortRows, splitColumn } from '../src/lib/structure.js';
 
 let failures = 0;
 
@@ -108,6 +108,37 @@ const merged = mergeColumns(header, rows, { first: 'Name', second: 'City', separ
 eq('merge: header', merged.header, ['Name', 'City', 'Name and City']);
 eq('merge: row', merged.rows[0], ['Ali Hassan', 'Cairo', 'Ali Hassan, Cairo']);
 eq('merge: a blank side does not leave a stray separator', mergeColumns(header, [['Ali', '']], { first: 'Name', second: 'City', separator: ', ' }).rows[0][2], 'Ali');
+
+// Sorting rows by one column, as numbers or as letters.
+const sortHeader = ['Name', 'Total'];
+const sortRowsIn = [
+  ['Sara', '120'],
+  ['Ali', '9'],
+  ['', '5'],
+  ['nour', ''],
+  ['Mona', '1000'],
+  ['Hany', 'n/a']
+];
+
+const byNumber = sortRows(sortHeader, sortRowsIn, { column: 'Total', kind: 'number', direction: 'asc' });
+eq('sort numbers: ascending', byNumber.rows.map((row) => row[1]), ['5', '9', '120', '1000', 'n/a', '']);
+eq('sort numbers: blanks last and non numbers after the numbers', byNumber.rows.slice(4).map((row) => row[0]), ['Hany', 'nour']);
+eq('sort numbers: rows moved counted ascending', byNumber.moved, 5);
+eq('sort numbers: lowest first', byNumber.label, 'lowest first');
+
+const byNumberDesc = sortRows(sortHeader, sortRowsIn, { column: 'Total', kind: 'number', direction: 'desc' });
+eq('sort numbers: descending', byNumberDesc.rows.map((row) => row[1]), ['1000', '120', '9', '5', 'n/a', '']);
+eq('sort numbers: highest first', byNumberDesc.label, 'highest first');
+eq('sort numbers: rows moved counted descending', byNumberDesc.moved, 6);
+
+const byLetters = sortRows(sortHeader, sortRowsIn, { column: 'Name', kind: 'text', direction: 'asc' });
+eq('sort letters: ascending ignores case', byLetters.rows.map((row) => row[0]), ['Ali', 'Hany', 'Mona', 'nour', 'Sara', '']);
+eq('sort letters: A to Z', byLetters.label, 'A to Z');
+
+const byLettersDesc = sortRows(sortHeader, sortRowsIn, { column: 'Name', kind: 'text', direction: 'desc' });
+eq('sort letters: descending', byLettersDesc.rows.map((row) => row[0]), ['Sara', 'nour', 'Mona', 'Hany', 'Ali', '']);
+eq('sort letters: blanks last either way', byLettersDesc.rows[5][0], '');
+eq('sort: a column that is not there does nothing', sortRows(sortHeader, sortRowsIn, { column: 'Gone', kind: 'text' }), null);
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`);

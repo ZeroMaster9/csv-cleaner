@@ -76,6 +76,52 @@ await p.waitForTimeout(400);
 if (await p.getByRole('columnheader', { name: 'Customer 1' }).count()) throw new Error('reset columns left the split columns behind');
 if (await p.getByRole('button', { name: /download with new columns/i }).count()) throw new Error('the columns download stayed after the columns were reset');
 
+// Sorting: its own box and its own Apply. Picking a column stages the choice,
+// Apply moves the rows, and Reset order puts them back.
+await p.getByRole('tab', { name: /^Preview/i }).click();
+await p.waitForTimeout(400);
+const totalIndex = (await p.locator('.grid-table.preview thead th').allInnerTexts())
+  .map((text) => text.trim().toLowerCase())
+  .indexOf('total');
+if (totalIndex < 0) throw new Error('the preview has no Total column');
+const totalValues = async () =>
+  (await p.locator(`.grid-table.preview tbody tr td:nth-child(${totalIndex + 1})`).allInnerTexts())
+    .map((text) => text.trim())
+    .filter((text) => text && text !== '·');
+const firstRow = () => p.locator('.grid-table.preview tbody tr').first().innerText();
+const beforeSort = await firstRow();
+const sortApply = p.getByRole('button', { name: 'Apply sort' });
+if (!(await p.getByRole('heading', { name: 'Sort rows' }).count())) throw new Error('the sort box is missing');
+await p.getByRole('combobox', { name: 'Column to sort by' }).selectOption('Total');
+await p.getByRole('combobox', { name: 'Sort as numbers or letters' }).selectOption('number');
+await p.getByRole('combobox', { name: 'Sort direction' }).selectOption('desc');
+await p.waitForTimeout(400);
+if ((await firstRow()) !== beforeSort) throw new Error('picking a sort column moved the rows before Apply');
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.screenshot({ path: `${out}/6-sort-staged.png`, fullPage: true });
+await sortApply.click();
+await p.waitForTimeout(500);
+const sortedTotals = (await totalValues()).map((text) => Number(text.replace(/[^0-9.-]/g, '')));
+if (sortedTotals.length < 2) throw new Error('no numbers on screen to check the sort against');
+for (let i = 1; i < sortedTotals.length; i += 1) {
+  if (sortedTotals[i - 1] < sortedTotals[i]) throw new Error('sorting by Total descending left the rows out of order: ' + sortedTotals.join(', '));
+}
+if ((await firstRow()) === beforeSort) throw new Error('applying the sort moved nothing');
+if (await sortApply.isEnabled()) throw new Error('the sort Apply stayed live after the sort was applied');
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.screenshot({ path: `${out}/6b-sorted.png`, fullPage: true });
+
+// The cleaned download follows the row order on screen.
+const firstOrderId = (await p.locator('.grid-table.preview tbody tr').first().locator('td').nth(1).innerText()).trim();
+const [sortedFile] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download cleaned csv/i }).click()]);
+await sortedFile.saveAs(`${out}/sorted.csv`);
+const sortedLines = readFileSync(`${out}/sorted.csv`, 'utf8').trim().split('\n');
+const sortedFirstId = sortedLines[1].split(',')[0].replace(/"/g, '').trim();
+if (sortedFirstId !== firstOrderId) throw new Error(`the cleaned download kept the old row order: ${sortedFirstId} instead of ${firstOrderId}`);
+await p.getByRole('button', { name: /reset order/i }).click();
+await p.waitForTimeout(400);
+if ((await firstRow()) !== beforeSort) throw new Error('reset order did not put the rows back');
+
 const [csv] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /download cleaned csv/i }).click()]);
 await csv.saveAs(`${out}/cleaned.csv`);
 

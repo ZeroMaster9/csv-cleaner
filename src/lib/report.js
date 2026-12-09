@@ -12,7 +12,7 @@ export function flagGroups(report) {
 const num = (value) => new Intl.NumberFormat('en-US').format(value);
 const cells = (count) => `${num(count)} ${count === 1 ? 'cell' : 'cells'}`;
 
-export function summaryText(report, fileName = 'file.csv', profile = null, structure = []) {
+export function summaryText(report, fileName = 'file.csv', profile = null, structure = [], sort = null) {
   const lines = [];
 
   lines.push(`${fileName} cleaned`);
@@ -67,6 +67,15 @@ export function summaryText(report, fileName = 'file.csv', profile = null, struc
   if (structure.length) {
     lines.push('Columns changed after cleaning');
     for (const item of structure) lines.push(`- ${item.label}${item.detail ? `: ${item.detail}` : ''}`);
+    lines.push('');
+  }
+
+  if (sort) {
+    lines.push('Row order');
+    lines.push(
+      `- Sorted by ${sort.column}, read as ${sort.kind === 'text' ? 'letters' : 'numbers'}, ${sort.label}: ` +
+        `${num(sort.moved)} ${sort.moved === 1 ? 'row' : 'rows'} moved`
+    );
     lines.push('');
   }
 
