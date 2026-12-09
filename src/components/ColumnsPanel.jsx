@@ -100,7 +100,7 @@ export default function ColumnsPanel({ header, split, merge, onSplit, onMerge, o
 
       <div className="panel-actions">
         <span className="muted small">{pending ? 'Choices not applied yet' : ''}</span>
-        <button className="btn primary small" type="button" onClick={onApply} disabled={!pending}>
+        <button className="btn primary small" type="button" onClick={onApply} disabled={!pending} aria-label="Apply column changes">
           Apply
         </button>
       </div>

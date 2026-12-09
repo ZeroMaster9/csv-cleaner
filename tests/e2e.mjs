@@ -33,7 +33,7 @@ for (const [n, t] of [['quality','Quality report'],['profile','Profile'],['previ
 // Empty cells: the choice only stages, Apply drops the rows, and Apply again puts them back.
 const rowsOutValue = () => p.locator('.stat', { hasText: 'Rows out' }).locator('.stat-value').innerText();
 const beforeDrop = await rowsOutValue();
-const emptyApply = p.locator('section.panel', { hasText: 'Empty cells' }).getByRole('button', { name: 'Apply' });
+const emptyApply = p.getByRole('button', { name: 'Apply empty cell changes' });
 await p.getByRole('combobox', { name: 'Empty cells in Notes' }).selectOption('drop');
 await p.waitForTimeout(400);
 if ((await rowsOutValue()) !== beforeDrop) throw new Error('choosing a drop for empty cells applied without pressing Apply');
@@ -47,7 +47,7 @@ await p.waitForTimeout(500);
 if ((await rowsOutValue()) !== beforeDrop) throw new Error('putting the empty cells back did not restore rows out');
 
 // Splitting a column only stages the choice; Apply adds the columns, and Reset puts them back.
-const columnsApply = p.locator('section.panel', { hasText: 'Split or merge columns' }).getByRole('button', { name: 'Apply' });
+const columnsApply = p.getByRole('button', { name: 'Apply column changes' });
 await p.getByRole('combobox', { name: 'Column to split' }).selectOption('Customer');
 await p.getByRole('combobox', { name: 'Separator to split on' }).selectOption('space');
 await p.waitForTimeout(500);

@@ -43,7 +43,7 @@ export default function MissingPanel({ columns, policies, onChange, onApply, pen
       </div>
       <div className="panel-actions">
         <span className="muted small">{pending ? 'Choices not applied yet' : ''}</span>
-        <button className="btn primary small" type="button" onClick={onApply} disabled={!pending}>
+        <button className="btn primary small" type="button" onClick={onApply} disabled={!pending} aria-label="Apply empty cell changes">
           Apply
         </button>
       </div>
