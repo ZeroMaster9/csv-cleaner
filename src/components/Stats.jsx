@@ -6,7 +6,10 @@ export default function Stats({ report }) {
     {
       label: 'Rows out',
       value: report.rowsOut,
-      note: report.duplicates ? `${format(report.duplicates)} duplicate rows removed` : 'no duplicates found'
+      note:
+        report.rowsIn > report.rowsOut
+          ? `${format(report.rowsIn - report.rowsOut)} duplicate ${report.rowsIn - report.rowsOut === 1 ? 'row' : 'rows'} removed`
+          : 'no duplicates found'
     },
     { label: 'Cells changed', value: report.cellsChanged },
     {

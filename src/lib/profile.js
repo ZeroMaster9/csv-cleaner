@@ -5,6 +5,8 @@ import { parseDate, parseNumber } from './values.js';
 
 const SEVERITY_WEIGHT = { high: 3, medium: 2, low: 1 };
 
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
 function numbersOf(values) {
   const out = [];
   values.forEach((value, position) => {
@@ -96,7 +98,7 @@ function buildIssues(profile, report) {
     const share = report.duplicates / rowCount;
     add({
       severity: share > 0.05 ? 'high' : 'medium',
-      title: `${report.duplicates} duplicate rows`,
+      title: `${plural(report.duplicates, 'duplicate row')}`,
       detail: 'The same order counted twice inflates every total. They were removed.',
       column: null,
       count: report.duplicates
@@ -106,7 +108,7 @@ function buildIssues(profile, report) {
   if (report.duplicatesByKey.removed > 0) {
     add({
       severity: 'medium',
-      title: `${report.duplicatesByKey.removed} rows shared a key`,
+      title: `${plural(report.duplicatesByKey.removed, 'row')} shared a key`,
       detail: `Repeated values in ${report.duplicatesByKey.columns.join(', ')}. They were removed, first one kept.`,
       column: report.duplicatesByKey.columns.join(', '),
       count: report.duplicatesByKey.removed
@@ -157,7 +159,7 @@ function buildIssues(profile, report) {
     if (column.numeric && column.numeric.outliers.length) {
       add({
         severity: column.numeric.outliers.length > column.rows * 0.05 ? 'medium' : 'low',
-        title: `${column.numeric.outliers.length} outliers in ${column.name}`,
+        title: `${plural(column.numeric.outliers.length, 'outlier')} in ${column.name}`,
         detail: 'Values outside 1.5 x the interquartile range. Flagged, not removed, because a real large order looks the same as a typo.',
         column: column.name,
         count: column.numeric.outliers.length
@@ -172,7 +174,7 @@ function buildIssues(profile, report) {
   for (const [column, count] of flaggedColumns) {
     add({
       severity: 'medium',
-      title: `${count} values in ${column} could not be read`,
+      title: `${plural(count, 'value')} in ${column} could not be read`,
       detail: 'Left exactly as they were. Look at them before you rely on that column.',
       column,
       count
@@ -182,7 +184,8 @@ function buildIssues(profile, report) {
   if (report.ragged.length) {
     add({
       severity: 'medium',
-      title: `${report.ragged.length} rows do not line up`,
+      title:
+        report.ragged.length === 1 ? '1 row does not line up' : `${report.ragged.length} rows do not line up`,
       detail: 'Rows with more or fewer cells than the header. The empty cells were padded so nothing shifts sideways.',
       column: null,
       count: report.ragged.length

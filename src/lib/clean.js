@@ -280,7 +280,9 @@ export function cleanTable(
     const before = kept.length;
     const filtered = [];
     for (const entry of kept) {
-      const key = keyIndexes.map((index) => entry.cells[index]).join(SEPARATOR);
+      // Matching ignores case and surrounding spaces, so AHMED@Example.COM and
+      // ahmed@example.com count as the same key.
+      const key = keyIndexes.map((index) => entry.cells[index].trim().toLowerCase()).join(SEPARATOR);
       const empty = keyIndexes.every((index) => entry.cells[index] === '');
       if (!empty && seenKeys.has(key)) continue;
       seenKeys.add(key);
