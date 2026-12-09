@@ -9,6 +9,7 @@ import MissingPanel from './components/MissingPanel.jsx';
 import ColumnsPanel from './components/ColumnsPanel.jsx';
 import SortPanel from './components/SortPanel.jsx';
 import CombinePanel from './components/CombinePanel.jsx';
+import ReportProblem from './components/ReportProblem.jsx';
 import { detectDelimiter, detectHeaderRow, parseCsv, toCsv } from './lib/csv.js';
 import { DEFAULT_OPTIONS, cleanTable } from './lib/clean.js';
 import { profileTable } from './lib/profile.js';
@@ -680,6 +681,8 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <ReportProblem />
       </main>
 
       <footer className="site-footer">

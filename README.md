@@ -28,6 +28,7 @@ The file never leaves the browser. There is no upload, no server and no account.
 - Quality report: rows in and out, duplicates removed, missing cells per column, type changes, and an example of each change.
 - Profile: inferred types, distributions for numeric and date columns, value counts for text columns, missing-value patterns, outliers (flagged, never deleted) and a ranked list of issues.
 - Download the cleaned CSV, in the row order on screen. Once columns are split or merged, or a second file is combined in, a second download offers the cleaned file with those changes in it; the first download stays the cleaned file on its own. Download the summary of every change as a text file, or copy it.
+- Something wrong with a file? A Report a problem button at the bottom of the page opens a short form for what happened, a screenshot of it and an email to reply to.
 
 Nothing is changed silently. Every change is counted per column.
 

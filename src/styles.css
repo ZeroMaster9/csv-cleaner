@@ -1189,6 +1189,43 @@ code {
   font-weight: 550;
 }
 
+/* report a problem */
+
+.report-box {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.report-box h2 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.report-box p {
+  max-width: 62ch;
+  font-size: 13.5px;
+}
+
+.report-box .btn {
+  flex: none;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .report-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 /* drag overlay */
 
 .drop-overlay {

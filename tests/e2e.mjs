@@ -12,6 +12,17 @@ await p.getByRole('heading', { name: 'Drop your CSV here' }).waitFor({ timeout: 
 if (await p.getByRole('button', { name: /download/i }).count()) throw new Error('a result is on screen before any file was chosen');
 await p.screenshot({ path: `${out}/0-empty.png`, fullPage: true });
 
+// The way to report a problem sits at the bottom of the page, on the empty page too.
+const reportBox = p.locator('.report-box');
+await reportBox.waitFor({ timeout: 5000 });
+const reportControl = reportBox.locator('a, button').first();
+if (!(await reportControl.count())) throw new Error('the report a problem box has no button');
+if (!/report a problem/i.test(await reportControl.innerText())) throw new Error('the report box button is not named Report a problem');
+const reportHref = await reportControl.getAttribute('href');
+if (reportHref !== null && !/^https?:/i.test(reportHref)) throw new Error('the report button points at ' + reportHref);
+await p.locator('.report-box').scrollIntoViewIfNeeded();
+await p.screenshot({ path: `${out}/0b-report.png` });
+
 // Loading a file shows the two stages before the results.
 await p.getByRole('button', { name: /load the sample file/i }).click();
 await p.getByRole('heading', { name: 'Reading the file' }).waitFor({ timeout: 3000 });
