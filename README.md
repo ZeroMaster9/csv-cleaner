@@ -6,7 +6,7 @@ The file never leaves the browser. There is no upload, no server and no account.
 
 ## What it does
 
-- Loads a CSV by drag and drop, file picker or paste. A messy sample loads on first open.
+- Opens on an empty page ready for a new file. Loads a CSV by drag and drop, file picker or paste, or with one click on the bundled messy sample.
 - Detects the delimiter (comma, semicolon, tab, pipe), the header row and a byte order mark. Quoted fields, embedded commas and multiline cells are read correctly.
 - Cleans the data:
   - trims stray spaces
@@ -47,7 +47,7 @@ npm run preview
 npm test
 ```
 
-The test opens the page in Chrome with playwright-core, loads the sample, walks the tabs and downloads the cleaned file. Set `URL` and `OUT` to change the address and where screenshots go.
+The test opens the page in Chrome with playwright-core, checks it starts empty, loads the sample, walks the tabs and downloads the cleaned file. Set `URL` and `OUT` to change the address and where screenshots go.
 
 ## Deploy on Vercel
 

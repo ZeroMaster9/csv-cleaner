@@ -93,23 +93,6 @@ export default function App() {
   }, [load]);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const response = await fetch(SAMPLE_URL);
-        if (!response.ok) return;
-        const text = await response.text();
-        if (!cancelled) load(text, 'messy-orders.csv', 'sample');
-      } catch {
-        /* keep the empty state */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [load]);
-
-  useEffect(() => {
     const onDragOver = (event) => {
       event.preventDefault();
       setDragging(true);
