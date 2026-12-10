@@ -1,5 +1,7 @@
 # CSV Cleaner
 
+**Live app:** [Check the link here 🔗](https://csv-cleaner-ochre-five.vercel.app)
+
 Clean a messy CSV in the browser and see what was wrong with it.
 
 The file never leaves the browser. There is no upload, no server and no account. Everything runs in the page.
